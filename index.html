@@ -205,7 +205,7 @@
             </div>
 
             <!-- Other overlays (Card Reward, Rest, Upgrade, Game Over...) -->
-            <div v-if="['CARD_REWARD', 'REST_SITE', 'UPGRADE_CARD', 'GAME_OVER', 'VICTORY'].includes(store.gameState)">
+            <div v-if="['CARD_REWARD', 'REST_SITE', 'UPGRADE_CARD', 'GAME_OVER', 'VICTORY', 'RELIC_REWARD'].includes(store.gameState)">
 
                 <!-- Card Reward Screen -->
                 <div v-if="store.gameState === 'CARD_REWARD'" class="text-center">
@@ -225,6 +225,18 @@
                     </div>
                 </div>
 
+                <!-- Relic Reward Screen -->
+                <div v-if="store.gameState === 'RELIC_REWARD' && store.relicReward" class="text-center">
+                    <h2 class="text-3xl font-bold mb-6">Bạn nhận được một Di vật!</h2>
+                    <div @click="actions.selectRelicReward()" class="inline-block cursor-pointer hover:scale-105 transition-transform">
+                        <div class="w-24 h-24 bg-purple-900 rounded-lg flex items-center justify-center border-2 border-purple-500 text-5xl mb-4">
+                            {{ store.relicReward.icon }}
+                        </div>
+                        <h3 class="text-xl font-bold text-yellow-300">{{ store.relicReward.name }}</h3>
+                        <p class="max-w-xs text-gray-300">{{ store.relicReward.description }}</p>
+                    </div>
+                </div>
+                
                 <!-- Rest Site Screen -->
                 <div v-if="store.gameState === 'REST_SITE'" class="text-center">
                     <h2 class="text-3xl font-bold mb-6">Bạn nghỉ chân bên đống lửa trại...</h2>
@@ -268,6 +280,7 @@
                         class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
                         Lại</button>
                 </div>
+
                 <!-- Victory Screen -->
                 <div v-if="store.gameState === 'VICTORY'" class="text-center">
                     <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>

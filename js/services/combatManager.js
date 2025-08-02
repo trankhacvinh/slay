@@ -1,7 +1,7 @@
 /**
  * @file combatManager.js
- * This service manages the entire lifecycle of a combat encounter, including
- * player turns, enemy turns, card effects, status updates, and rewards.
+ * Dịch vụ này quản lý toàn bộ vòng đời của một trận chiến, bao gồm
+ * lượt của người chơi, lượt của kẻ địch, hiệu ứng lá bài, cập nhật trạng thái, và phần thưởng.
  */
 
 import { store } from '../store.js';
@@ -9,386 +9,40 @@ import { CARD_DATA, ENEMY_DATA, RELIC_DATA } from '../gameData.js';
 import { getRandomInt, shuffleArray } from './utility.js';
 import { soundManager } from './soundManager.js';
 
-// --- Helper Functions ---
+// --- Các hàm hỗ trợ nội bộ ---
 
 /**
- * Gets the effective card data, considering upgrades.
- * @param {object} cardInstance - The card instance from the deck/hand.
- * @returns {object} The base or upgraded card data.
- */
-export function getCardData(cardInstance) {
-    if (!cardInstance || !cardInstance.id) return null;
-    const base = CARD_DATA[cardInstance.id];
-    if (!base) return null;
-
-    if (cardInstance.isUpgraded && base.upgraded) {
-        // Combine base and upgraded properties, with upgraded ones taking precedence.
-        return { ...base, ...base.upgraded, name: base.name, type: base.type, target: base.target };
-    }
-    return base;
-}
-
-/**
- * Applies a status effect to a target (player or enemy).
- * @param {object} target - The target entity.
- * @param {string} statusId - The ID of the status (e.g., 'STRENGTH').
- * @param {number} amount - The amount of the status to apply.
- * @param {boolean} temporary - If true, status is removed at end of turn.
- */
-function applyStatus(target, statusId, amount, temporary = false) {
-    if (!target || !target.statuses) return;
-
-    let existingStatus = target.statuses.find(s => s.id === statusId);
-    if (existingStatus) {
-        existingStatus.amount += amount;
-    } else {
-        target.statuses.push({ id: statusId, amount, temporary });
-    }
-    soundManager.play('button'); // Generic sound for status apply
-}
-
-/**
- * Calculates the final damage of an attack.
- * @param {number} baseDamage - The base damage of the attack.
- * @param {object} attacker - The entity performing the attack.
- * @param {object} defender - The entity receiving the attack.
- * @returns {number} The calculated final damage.
- */
-function calculateDamage(baseDamage, attacker, defender) {
-    const strength = attacker.statuses.find(s => s.id === 'STRENGTH')?.amount || 0;
-    let finalDamage = baseDamage + strength;
-
-    if (defender.statuses.find(s => s.id === 'VULNERABLE')?.amount > 0) {
-        finalDamage = Math.floor(finalDamage * 1.5);
-    }
-    if (attacker.statuses.find(s => s.id === 'WEAK')?.amount > 0) {
-        finalDamage = Math.floor(finalDamage * 0.75);
-    }
-    return Math.max(0, finalDamage);
-}
-
-/**
- * Shows a floating number effect on the screen for damage or healing.
- * @param {object} target - The target entity (for positioning).
- * @param {number} amount - The number to display.
- * @param {'damage' | 'heal' | 'block'} type - The type of effect.
- */
-function showEffectNumber(target, amount, type) {
-    const element = store.enemies.includes(target)
-        ? document.querySelector(`[ref="enemy-${target.uuid}"]`)
-        : document.querySelector('[ref="playerArea"]');
-    
-    if (!element) return;
-
-    const rect = element.getBoundingClientRect();
-    const newNumber = {
-        id: crypto.randomUUID(),
-        amount: Math.abs(amount),
-        type: type,
-        x: rect.left + rect.width / 2,
-        y: rect.top,
-    };
-    store.ui.floatingNumbers.push(newNumber);
-    setTimeout(() => {
-        const index = store.ui.floatingNumbers.findIndex(n => n.id === newNumber.id);
-        if (index > -1) {
-            store.ui.floatingNumbers.splice(index, 1);
-        }
-    }, 1450);
-}
-
-
-// --- Combat Setup ---
-
-/**
- * Creates an enemy instance from a template.
- * @param {string} enemyId - The ID of the enemy in ENEMY_DATA.
- */
-function spawnEnemy(enemyId) {
-    const enemyTemplate = ENEMY_DATA[enemyId];
-    if (!enemyTemplate) return;
-
-    const newEnemy = {
-        ...enemyTemplate,
-        uuid: crypto.randomUUID(),
-        hp: enemyTemplate.maxHp,
-        block: 0,
-        nextAction: null,
-        statuses: [],
-    };
-    store.enemies.push(newEnemy);
-    determineEnemyAction(newEnemy);
-}
-
-/**
- * Sets up the initial state for a new combat encounter.
- * @param {string} enemyId - The ID of the primary enemy to spawn.
- */
-export function setupCombat(enemyId) {
-    store.gameState = 'COMBAT';
-    store.enemies = [];
-    store.hand = [];
-    store.drawPile = shuffleArray([...store.deck]);
-    store.discardPile = [];
-    store.exhaustPile = [];
-    
-    resetRelicCounters();
-    spawnEnemy(enemyId);
-
-    // Apply start-of-combat relics
-    if (store.relics.some(r => r.id === 'VAJRA')) applyStatus(store.player, 'STRENGTH', 1);
-    if (store.relics.some(r => r.id === 'ODDLY_SMOOTH_STONE')) applyStatus(store.player, 'DEXTERITY', 1);
-
-    startPlayerTurn();
-}
-
-
-// --- Turn Management ---
-
-/**
- * Processes start-of-turn effects and draws cards for the player.
- */
-function startPlayerTurn() {
-    store.turnState = 'PLAYER_TURN';
-    store.player.energy = store.player.maxEnergy;
-    store.player.block = 0;
-    
-    // Process statuses that decay at start of turn
-    updateStatuses(store.player, 'start');
-    if (checkCombatOver()) return;
-
-    drawCards(5);
-}
-
-/**
- * Ends the player's turn, discards their hand, and initiates the enemy turn.
- */
-export function endPlayerTurn() {
-    if (store.turnState !== 'PLAYER_TURN') return;
-    soundManager.play('button');
-    store.turnState = 'ENEMY_TURN';
-
-    // Discard hand
-    store.discardPile.push(...store.hand);
-    store.hand = [];
-
-    // Process end-of-turn effects for player
-    updateStatuses(store.player, 'end');
-    if (checkCombatOver()) return;
-
-    // Trigger end-of-turn relics
-    const orichalcum = store.relics.find(r => r.id === 'ORICHALCUM');
-    if (orichalcum && store.player.block === 0) {
-        store.player.block += 6;
-        soundManager.play('block');
-        showEffectNumber(store.player, 6, 'block');
-    }
-
-    // Start enemy turn after a short delay
-    setTimeout(enemyTurn, 1000);
-}
-
-/**
- * Executes the actions for all enemies.
- */
-function enemyTurn() {
-    for (const enemy of [...store.enemies]) {
-        if (enemy.hp <= 0) continue;
-
-        // Process enemy statuses
-        updateStatuses(enemy, 'start');
-        if (checkCombatOver()) return;
-
-        // Perform action
-        enemy.block = 0;
-        executeEnemyAction(enemy);
-        if (checkCombatOver()) return;
-    }
-
-    // After all enemies have acted, prepare for the next player turn
-    store.enemies.forEach(determineEnemyAction);
-    startPlayerTurn();
-}
-
-
-// --- Core Game Loop & State Checks ---
-
-/**
- * Checks if the combat is over (player dead or all enemies dead).
- * @returns {boolean} True if combat is over, false otherwise.
- */
-function checkCombatOver() {
-    const goldFromThisCheck = store.enemies
-        .filter(e => e.hp <= 0)
-        .reduce((sum, e) => sum + (e.goldReward || 0), 0);
-    
-    if (goldFromThisCheck > 0) {
-        store.player.gold += goldFromThisCheck;
-    }
-
-    // Remove dead enemies
-    store.enemies = store.enemies.filter(e => e.hp > 0);
-
-    if (store.player.hp <= 0) {
-        store.gameState = 'GAME_OVER';
-        soundManager.play('defeat');
-        return true;
-    }
-
-    if (store.enemies.length === 0) {
-        // Combat won
-        if (store.relics.some(r => r.id === 'BURNING_BLOOD')) {
-            const healAmount = 6;
-            store.player.hp = Math.min(store.player.maxHp, store.player.hp + healAmount);
-            showEffectNumber(store.player, healAmount, 'heal');
-            soundManager.play('heal');
-        }
-        generateCardReward();
-        store.gameState = 'CARD_REWARD';
-        soundManager.play('victory');
-        return true;
-    }
-    return false;
-}
-
-/**
- * Updates status effects for a target, reducing duration or applying effects.
- * @param {object} target - The entity whose statuses to update.
- * @param {'start' | 'end'} phase - The phase of the turn.
- */
-function updateStatuses(target, phase) {
-    const statusesToRemove = [];
-    for (const status of target.statuses) {
-        if (phase === 'start' && status.id === 'POISON') {
-            const poisonDamage = status.amount;
-            target.hp -= poisonDamage;
-            showEffectNumber(target, poisonDamage, 'damage');
-            soundManager.play('damage');
-            status.amount--;
-        }
-
-        if (phase === 'end' && status.temporary) {
-            status.amount = 0; // Will be cleaned up
-        }
-        
-        if (status.amount <= 0) {
-            statusesToRemove.push(status.id);
-        }
-    }
-    
-    // Remove depleted statuses
-    target.statuses = target.statuses.filter(s => !statusesToRemove.includes(s.id));
-}
-
-
-// --- Card Logic ---
-
-/**
- * Checks if a card can be played.
- * @param {object} cardInstance 
- * @returns {boolean}
- */
-export function canPlay(cardInstance) {
-    const cardData = getCardData(cardInstance);
-    return cardData && store.player.energy >= cardData.cost && store.turnState === 'PLAYER_TURN';
-}
-
-/**
- * Initiates playing a card from the hand.
- * @param {object} cardInstance - The card to play.
- * @param {number} index - The index of the card in the hand.
- */
-export function playCard(cardInstance, index) {
-    if (!canPlay(cardInstance)) return;
-
-    soundManager.play('cardPlay');
-    const cardData = getCardData(cardInstance);
-
-    if (cardData.target === 'SINGLE' && store.enemies.length > 1) {
-        // Activate targeting mode
-        store.targeting = { active: true, card: cardInstance, cardIndex: index, x: 0, y: 0 };
-    } else {
-        // Auto-select target and execute
-        const target = (cardData.target === 'SELF' || !store.enemies.length) ? store.player : store.enemies[0];
-        executeCard(cardInstance, index, target);
-    }
-}
-/**
- * Completes a targeted card play by executing the card on the selected enemy.
- * @param {object} enemyTarget - The enemy that was targeted.
- */
-export function completeTargetedPlay(enemyTarget) {
-    if (!store.targeting.active) return;
-    const { card, cardIndex } = store.targeting;
-    executeCard(card, cardIndex, enemyTarget);
-    store.targeting.active = false;
-}
-
-/**
- * Executes the effects of a card after a target is chosen.
- * @param {object} cardInstance 
- * @param {number} index 
- * @param {object} target 
- */
-function executeCard(cardInstance, index, target) {
-    const cardData = getCardData(cardInstance);
-    if (store.player.energy < cardData.cost) return;
-
-    // Pay cost and remove card from hand
-    store.player.energy -= cardData.cost;
-    store.hand.splice(index, 1);
-
-    // Apply all effects
-    cardData.effects.forEach(effect => applyEffect(effect, target, cardData));
-
-    // Trigger relics
-    triggerRelicsOnPlay(cardData);
-
-    // Move card to discard or exhaust pile
-    if (cardData.exhaust) {
-        store.exhaustPile.push(cardInstance);
-    } else {
-        store.discardPile.push(cardInstance);
-    }
-
-    // Deactivate targeting mode
-    store.targeting.active = false;
-    checkCombatOver();
-}
-
-/**
- * Applies a single effect from a card's effect list.
- * @param {object} effect - The effect object.
- * @param {object} primaryTarget - The main target.
- * @param {object} cardData - The card's data.
+ * Áp dụng một hiệu ứng cụ thể từ danh sách hiệu ứng của một lá bài.
+ * @param {object} effect - Đối tượng hiệu ứng cần áp dụng.
+ * @param {object} primaryTarget - Mục tiêu chính của lá bài.
+ * @param {object} cardData - Dữ liệu của lá bài đang được chơi.
  */
 function applyEffect(effect, primaryTarget, cardData) {
-    const targets = cardData.target === 'ALL' ? [...store.enemies] : [primaryTarget];
+    const targets = cardData.target === 'ALL' ? [...store.enemies] : (effect.type === 'APPLY_STATUS_SELF' ? [store.player] : [primaryTarget]);
 
     switch (effect.type) {
         case 'DAMAGE':
-            targets.forEach(t => {
-                if (!t || t === store.player) return;
-                let damage = calculateDamage(effect.value, store.player, t);
-                
-                const penNib = store.relics.find(r => r.id === 'PEN_NIB');
-                if (penNib && penNib.counter === 9) {
-                    damage *= 2;
-                }
+            for (let i = 0; i < (effect.hits || 1); i++) {
+                targets.forEach(t => {
+                    if (!t || t === store.player) return;
+                    let damage = calculateDamage(effect.value, store.player, t);
+                    const penNib = store.relics.find(r => r.id === 'PEN_NIB');
+                    if (penNib && penNib.counter === 9) { damage *= 2; }
 
-                const damageTaken = Math.max(0, damage - t.block);
-                t.block = Math.max(0, t.block - damage);
-                t.hp -= damageTaken;
-                
-                if (damage > 0) showEffectNumber(t, damage, 'damage');
-                soundManager.play('damage');
+                    const damageTaken = Math.max(0, damage - t.block);
+                    t.block = Math.max(0, t.block - damage);
+                    t.hp -= damageTaken;
+                    
+                    if (damage > 0) showEffectNumber(t, damage, 'damage');
+                    soundManager.play('damage');
 
-                if (t.hp <= 0 && t.splitOnDeath) {
-                    for (let i = 0; i < t.splitOnDeath.count; i++) {
-                        spawnEnemy(t.splitOnDeath.enemyId);
+                    if (t.hp <= 0 && t.splitOnDeath) {
+                        for (let j = 0; j < t.splitOnDeath.count; j++) {
+                            spawnEnemy(t.splitOnDeath.enemyId);
+                        }
                     }
-                }
-            });
+                });
+            }
             break;
 
         case 'BLOCK':
@@ -406,13 +60,13 @@ function applyEffect(effect, primaryTarget, cardData) {
         case 'APPLY_STATUS':
             targets.forEach(t => {
                 if (t && t !== store.player) {
-                    applyStatus(t, effect.status, effect.value, effect.temporary);
+                    applyStatus(t, effect.status, effect.value, effect.duration);
                 }
             });
             break;
 
         case 'APPLY_STATUS_SELF':
-            applyStatus(store.player, effect.status, effect.value, effect.temporary);
+            applyStatus(store.player, effect.status, effect.value, effect.duration, effect.temporary);
             break;
         
         case 'GAIN_ENERGY':
@@ -441,22 +95,366 @@ function applyEffect(effect, primaryTarget, cardData) {
                 const topCardInstance = store.drawPile.pop();
                 const topCardData = getCardData(topCardInstance);
                 topCardData.effects.forEach(eff => applyEffect(eff, primaryTarget, topCardData));
-                store.exhaustPile.push(topCardInstance); // Havoc exhausts the card
+                store.exhaustPile.push(topCardInstance);
             }
+            break;
+        
+        case 'DOUBLE_BLOCK':
+            if (store.player.block > 0) {
+                showEffectNumber(store.player, store.player.block, 'block');
+                store.player.block *= 2;
+            }
+            break;
+
+        case 'DAMAGE_SCALING_STRENGTH':
+            targets.forEach(t => {
+                if (!t || t === store.player) return;
+                let damage = calculateDamage(effect.value, store.player, t, effect.multiplier);
+                const damageTaken = Math.max(0, damage - t.block);
+                t.block = Math.max(0, t.block - damage);
+                t.hp -= damageTaken;
+                if (damage > 0) showEffectNumber(t, damage, 'damage');
+                soundManager.play('damage');
+            });
+            break;
+        
+        case 'BLOCK_PER_NON_ATTACK':
+            const nonAttackCount = store.hand.filter(c => getCardData(c).type !== 'Attack').length;
+            const blockGained = nonAttackCount * effect.value;
+            if (blockGained > 0) {
+                store.player.block += blockGained;
+                showEffectNumber(store.player, blockGained, 'block');
+                soundManager.play('block');
+            }
+            break;
+
+        case 'DAMAGE_FROM_BLOCK':
+            targets.forEach(t => {
+                if (!t || t === store.player) return;
+                const damage = store.player.block;
+                if (damage <= 0) return;
+                const damageTaken = Math.max(0, damage - t.block);
+                t.block = Math.max(0, t.block - damage);
+                t.hp -= damageTaken;
+                if (damage > 0) showEffectNumber(t, damage, 'damage');
+                soundManager.play('damage');
+            });
             break;
     }
 }
 
 /**
- * Draws a specified number of cards from the draw pile.
- * @param {number} count - The number of cards to draw.
+ * Thực thi các hiệu ứng của một lá bài sau khi đã xác định được mục tiêu.
+ * @param {object} cardInstance - Lá bài được chơi.
+ * @param {number} index - Vị trí của lá bài trong tay.
+ * @param {object} target - Mục tiêu của lá bài.
+ */
+function executeCard(cardInstance, index, target) {
+    const cardData = getCardData(cardInstance);
+    if (store.player.energy < cardData.cost) return;
+
+    store.player.energy -= cardData.cost;
+    store.hand.splice(index, 1);
+    cardData.effects.forEach(effect => applyEffect(effect, target, cardData));
+    triggerRelicsOnPlay(cardData);
+
+    if (cardData.exhaust) {
+        store.exhaustPile.push(cardInstance);
+    } else {
+        store.discardPile.push(cardInstance);
+    }
+
+    checkCombatOver();
+}
+
+// --- Các hàm được export ra ngoài ---
+
+/**
+ * Lấy dữ liệu hiệu quả của một lá bài, có tính đến việc nó đã được nâng cấp hay chưa.
+ * @param {object} cardInstance - Thực thể lá bài từ bộ bài hoặc trên tay.
+ * @returns {object | null} Dữ liệu cơ bản hoặc đã nâng cấp của lá bài.
+ */
+export function getCardData(cardInstance) {
+    if (!cardInstance || !cardInstance.id) return null;
+    const base = CARD_DATA[cardInstance.id];
+    if (!base) return null;
+
+    if (cardInstance.isUpgraded && base.upgraded) {
+        return { ...base, ...base.upgraded, name: base.name, type: base.type, target: base.target };
+    }
+    return base;
+}
+
+/**
+ * Áp dụng một hiệu ứng trạng thái lên một mục tiêu.
+ * @param {object} target - Thực thể mục tiêu (người chơi hoặc kẻ địch).
+ * @param {string} statusId - ID của trạng thái (ví dụ: 'STRENGTH').
+ * @param {number} amount - Lượng trạng thái cần áp dụng.
+ * @param {number | null} duration - Số lượt hiệu lực của trạng thái.
+ * @param {boolean} temporary - Trạng thái có bị xóa vào cuối lượt hay không.
+ */
+function applyStatus(target, statusId, amount, duration = null, temporary = false) {
+    if (!target || !target.statuses) return;
+    
+    if (target === store.player) {
+        if (statusId === 'WEAK' && store.relics.some(r => r.id === 'GINGER')) return;
+        if (statusId === 'VULNERABLE' && store.relics.some(r => r.id === 'TURNIP')) return;
+    }
+
+    let existingStatus = target.statuses.find(s => s.id === statusId);
+    if (existingStatus) {
+        existingStatus.amount += amount;
+        if (duration !== null) {
+            existingStatus.duration = Math.max(existingStatus.duration || 0, duration);
+        }
+    } else {
+        target.statuses.push({ id: statusId, amount, duration, temporary });
+    }
+    soundManager.play('button');
+}
+
+/**
+ * Tính toán sát thương cuối cùng của một đòn tấn công, có xét đến các hiệu ứng.
+ * @param {number} baseDamage - Sát thương cơ bản.
+ * @param {object} attacker - Thực thể ra đòn.
+ * @param {object} defender - Thực thể nhận đòn.
+ * @param {number} [strengthMultiplier=1] - Hệ số nhân ảnh hưởng của Strength.
+ * @returns {number} Sát thương cuối cùng đã được tính toán.
+ */
+function calculateDamage(baseDamage, attacker, defender, strengthMultiplier = 1) {
+    const strength = (attacker.statuses.find(s => s.id === 'STRENGTH')?.amount || 0) * strengthMultiplier;
+    let finalDamage = baseDamage + strength;
+
+    if (defender.statuses.find(s => s.id === 'VULNERABLE')?.amount > 0) {
+        finalDamage = Math.floor(finalDamage * 1.5);
+    }
+    if (attacker.statuses.find(s => s.id === 'WEAK')?.amount > 0) {
+        finalDamage = Math.floor(finalDamage * 0.75);
+    }
+    return Math.max(0, finalDamage);
+}
+
+/**
+ * Hiển thị một con số hiệu ứng (sát thương, hồi máu) bay lên trên màn hình.
+ * @param {object} target - Thực thể mục tiêu (để xác định vị trí).
+ * @param {number} amount - Con số cần hiển thị.
+ * @param {'damage' | 'heal' | 'block'} type - Loại hiệu ứng.
+ */
+function showEffectNumber(target, amount, type) {
+    const element = store.enemies.includes(target) ? document.querySelector(`[ref="enemy-${target.uuid}"]`) : document.querySelector('[ref="playerArea"]');
+    if (!element) return;
+    const rect = element.getBoundingClientRect();
+    const newNumber = { id: crypto.randomUUID(), amount: Math.abs(amount), type, x: rect.left + rect.width / 2, y: rect.top };
+    store.ui.floatingNumbers.push(newNumber);
+    setTimeout(() => {
+        const index = store.ui.floatingNumbers.findIndex(n => n.id === newNumber.id);
+        if (index > -1) store.ui.floatingNumbers.splice(index, 1);
+    }, 1450);
+}
+
+/**
+ * Tạo ra một thực thể kẻ địch từ dữ liệu mẫu.
+ * @param {string} enemyId - ID của kẻ địch trong ENEMY_DATA.
+ */
+function spawnEnemy(enemyId) {
+    const enemyTemplate = ENEMY_DATA[enemyId];
+    if (!enemyTemplate) return;
+    const newEnemy = { ...enemyTemplate, uuid: crypto.randomUUID(), hp: enemyTemplate.maxHp, block: 0, nextAction: null, statuses: [] };
+    store.enemies.push(newEnemy);
+    determineEnemyAction(newEnemy);
+}
+
+/**
+ * Thiết lập trạng thái ban đầu cho một trận chiến mới.
+ * @param {string} enemyId - ID của kẻ địch chính cần tạo.
+ */
+export function setupCombat(enemyId) {
+    const enemyData = ENEMY_DATA[enemyId];
+    store.gameState = 'COMBAT';
+    store.enemies = [];
+    store.hand = [];
+    store.drawPile = shuffleArray([...store.deck]);
+    store.discardPile = [];
+    store.exhaustPile = [];
+    
+    resetRelicCounters();
+    store.combatType = enemyData.type;
+    spawnEnemy(enemyId);
+
+    if (store.relics.some(r => r.id === 'VAJRA')) applyStatus(store.player, 'STRENGTH', 1);
+    if (store.relics.some(r => r.id === 'ODDLY_SMOOTH_STONE')) applyStatus(store.player, 'DEXTERITY', 1);
+    if (store.relics.some(r => r.id === 'ANCHOR')) store.player.block += 10;
+
+    startPlayerTurn();
+}
+
+/**
+ * Bắt đầu lượt của người chơi, xử lý các hiệu ứng đầu lượt và rút bài.
+ */
+function startPlayerTurn() {
+    store.turnState = 'PLAYER_TURN';
+    store.player.energy = store.player.maxEnergy;
+    store.player.block = 0;
+    
+    updateStatuses(store.player, 'start');
+    if (checkCombatOver()) return;
+
+    let initialDraw = 5;
+    if (store.relics.some(r => r.id === 'BAG_OF_PREPARATION')) {
+        initialDraw += 2;
+    }
+    drawCards(initialDraw);
+}
+
+/**
+ * Kết thúc lượt của người chơi, bỏ bài trên tay và bắt đầu lượt của kẻ địch.
+ */
+export function endPlayerTurn() {
+    if (store.turnState !== 'PLAYER_TURN') return;
+    soundManager.play('button');
+    store.turnState = 'ENEMY_TURN';
+    store.discardPile.push(...store.hand);
+    store.hand = [];
+    updateStatuses(store.player, 'end');
+    if (checkCombatOver()) return;
+    const orichalcum = store.relics.find(r => r.id === 'ORICHALCUM');
+    if (orichalcum && store.player.block === 0) {
+        store.player.block += 6;
+        soundManager.play('block');
+        showEffectNumber(store.player, 6, 'block');
+    }
+    setTimeout(enemyTurn, 1000);
+}
+
+/**
+ * Thực thi lượt của tất cả các kẻ địch.
+ */
+function enemyTurn() {
+    (async () => {
+        for (const enemy of [...store.enemies]) {
+            if (enemy.hp <= 0) continue;
+            updateStatuses(enemy, 'start');
+            if (checkCombatOver()) return;
+            enemy.block = 0;
+            await executeEnemyAction(enemy);
+            if (checkCombatOver()) return;
+            updateStatuses(enemy, 'end');
+            if (checkCombatOver()) return;
+            await new Promise(res => setTimeout(res, 400));
+        }
+        store.enemies.forEach(determineEnemyAction);
+        startPlayerTurn();
+    })();
+}
+
+/**
+ * Kiểm tra xem trận đấu đã kết thúc hay chưa (người chơi chết hoặc tất cả kẻ địch chết).
+ * @returns {boolean} Trả về true nếu trận đấu kết thúc.
+ */
+function checkCombatOver() {
+    const goldFromThisCheck = store.enemies.filter(e => e.hp <= 0).reduce((sum, e) => sum + (e.goldReward || 0), 0);
+    if (goldFromThisCheck > 0) store.player.gold += goldFromThisCheck;
+    store.enemies = store.enemies.filter(e => e.hp > 0);
+    if (store.player.hp <= 0) {
+        store.gameState = 'GAME_OVER';
+        soundManager.play('defeat');
+        return true;
+    }
+    if (store.enemies.length === 0) {
+        if (store.relics.some(r => r.id === 'BURNING_BLOOD')) {
+            const healAmount = 6;
+            store.player.hp = Math.min(store.player.maxHp, store.player.hp + healAmount);
+            showEffectNumber(store.player, healAmount, 'heal');
+            soundManager.play('heal');
+        }
+        
+        if (store.combatType === 'ELITE') {
+            generateRelicReward();
+        }
+
+        generateCardReward();
+        store.gameState = 'CARD_REWARD';
+        soundManager.play('victory');
+        return true;
+    }
+    return false;
+}
+
+/**
+ * Cập nhật các hiệu ứng trạng thái cho một thực thể, giảm thời gian hiệu lực hoặc áp dụng hiệu ứng.
+ * @param {object} target - Thực thể cần cập nhật trạng thái.
+ * @param {'start' | 'end'} phase - Giai đoạn của lượt (đầu lượt hoặc cuối lượt).
+ */
+function updateStatuses(target, phase) {
+    const statusesToRemove = [];
+    for (const status of target.statuses) {
+        if (phase === 'start' && status.id === 'POISON') {
+            const poisonDamage = status.amount;
+            target.hp -= poisonDamage;
+            showEffectNumber(target, poisonDamage, 'damage');
+            soundManager.play('damage');
+            status.amount--;
+        }
+        if (phase === 'end') {
+            if (status.temporary) status.amount = 0;
+            if (status.duration !== null && status.duration !== undefined) status.duration--;
+        }
+        if (status.amount <= 0 || (status.duration !== null && status.duration <= 0)) {
+            statusesToRemove.push(status.id);
+        }
+    }
+    if (statusesToRemove.length > 0) {
+        target.statuses = target.statuses.filter(s => !statusesToRemove.includes(s.id));
+    }
+}
+
+/**
+ * Kiểm tra xem một lá bài có thể được chơi hay không.
+ * @param {object} cardInstance - Lá bài cần kiểm tra.
+ * @returns {boolean}
+ */
+export function canPlay(cardInstance) {
+    const cardData = getCardData(cardInstance);
+    return cardData && store.player.energy >= cardData.cost && store.turnState === 'PLAYER_TURN';
+}
+
+/**
+ * Bắt đầu quá trình chơi một lá bài từ trên tay.
+ * @param {object} cardInstance - Lá bài được chơi.
+ * @param {number} index - Vị trí của lá bài trên tay.
+ */
+export function playCard(cardInstance, index) {
+    if (!canPlay(cardInstance)) return;
+    soundManager.play('cardPlay');
+    const cardData = getCardData(cardInstance);
+    if (cardData.target === 'SINGLE' && store.enemies.length > 1) {
+        store.targeting = { active: true, card: cardInstance, cardIndex: index, x: 0, y: 0 };
+    } else {
+        const target = (cardData.target === 'SELF' || !store.enemies.length) ? store.player : store.enemies[0];
+        executeCard(cardInstance, index, target);
+    }
+}
+
+/**
+ * Hoàn thành việc chơi một lá bài đang chờ mục tiêu.
+ * @param {object} enemyTarget - Kẻ địch được chọn làm mục tiêu.
+ */
+export function completeTargetedPlay(enemyTarget) {
+    if (!store.targeting.active) return;
+    const { card, cardIndex } = store.targeting;
+    executeCard(card, cardIndex, enemyTarget);
+    store.targeting.active = false;
+}
+
+/**
+ * Rút một số lượng bài nhất định từ chồng bài rút.
+ * @param {number} count - Số lượng bài cần rút.
  */
 export function drawCards(count) {
     if (store.player.statuses.some(s => s.id === 'NO_DRAW')) return;
-
     for (let i = 0; i < count; i++) {
         if (store.drawPile.length === 0) {
-            if (store.discardPile.length === 0) break; // No cards left to draw
+            if (store.discardPile.length === 0) break;
             store.drawPile = shuffleArray(store.discardPile);
             store.discardPile = [];
         }
@@ -465,19 +463,17 @@ export function drawCards(count) {
     soundManager.play('draw');
 }
 
-
-// --- Relic Logic ---
-
+/**
+ * Kích hoạt hiệu ứng của các di vật khi một lá bài được chơi.
+ * @param {object} cardData - Dữ liệu của lá bài vừa được chơi.
+ */
 function triggerRelicsOnPlay(cardData) {
     if (cardData.type === 'Attack') {
         const penNib = store.relics.find(r => r.id === 'PEN_NIB');
         if (penNib) {
             penNib.counter = (penNib.counter + 1);
-            if(penNib.counter >= 10){
-                penNib.counter = 0;
-            }
+            if(penNib.counter >= 10) penNib.counter = 0;
         }
-
         const shuriken = store.relics.find(r => r.id === 'SHURIKEN');
         if (shuriken) {
             shuriken.counter++;
@@ -487,7 +483,6 @@ function triggerRelicsOnPlay(cardData) {
             }
         }
     }
-
     if (cardData.type === 'Skill') {
         const kunai = store.relics.find(r => r.id === 'KUNAI');
         if (kunai) {
@@ -500,19 +495,18 @@ function triggerRelicsOnPlay(cardData) {
     }
 }
 
+/**
+ * Đặt lại bộ đếm của các di vật khi bắt đầu trận đấu.
+ */
 function resetRelicCounters() {
     store.relics.forEach(r => {
-        if (r.id === 'SHURIKEN' || r.id === 'KUNAI') r.counter = 0;
-        if (r.id === 'PEN_NIB') r.counter = 0;
+        if (r.id === 'SHURIKEN' || r.id === 'KUNAI' || r.id === 'PEN_NIB') r.counter = 0;
     });
 }
 
-
-// --- Enemy AI & Actions ---
-
 /**
- * Determines the next action for an enemy based on its action patterns.
- * @param {object} enemy - The enemy entity.
+ * Xác định hành động tiếp theo cho một kẻ địch.
+ * @param {object} enemy - Kẻ địch cần xác định hành động.
  */
 function determineEnemyAction(enemy) {
     const enemyData = ENEMY_DATA[enemy.id];
@@ -521,13 +515,27 @@ function determineEnemyAction(enemy) {
 }
 
 /**
- * Executes an enemy's chosen action.
- * @param {object} enemy 
+ * Thực thi hành động đã được chọn của một kẻ địch.
+ * @param {object} enemy - Kẻ địch thực hiện hành động.
  */
-function executeEnemyAction(enemy) {
+async function executeEnemyAction(enemy) {
     const action = enemy.nextAction;
     if (!action) return;
 
+    if (action.type === 'MULTI_ATTACK') {
+        for (let i = 0; i < action.hits; i++) {
+            const damage = calculateDamage(action.value, enemy, store.player);
+            const damageTaken = Math.max(0, damage - store.player.block);
+            store.player.block = Math.max(0, store.player.block - damage);
+            store.player.hp -= damageTaken;
+            if (damage > 0) showEffectNumber(store.player, damage, 'damage');
+            soundManager.play('damage');
+            await new Promise(res => setTimeout(res, 200));
+        }
+    }
+    if (action.type === 'SUMMON') {
+        spawnEnemy(action.enemyId);
+    }
     if (action.type === 'ATTACK' || action.type === 'ATTACK_DEFEND') {
         const damage = calculateDamage(action.value, enemy, store.player);
         const damageTaken = Math.max(0, damage - store.player.block);
@@ -541,74 +549,69 @@ function executeEnemyAction(enemy) {
         soundManager.play('block');
     }
     if (action.type === 'APPLY_STATUS') {
-        applyStatus(store.player, action.status, action.value);
+        applyStatus(store.player, action.status, action.value, action.duration);
     }
     if (action.type === 'APPLY_STATUS_SELF') {
-        applyStatus(enemy, action.status, action.value);
+        applyStatus(enemy, action.status, action.value, action.duration);
     }
 }
 
 /**
- * Gets a descriptive text for the enemy's intent.
- * @param {object} enemy 
- * @returns {string}
+ * Lấy một chuỗi văn bản mô tả ý định của kẻ địch.
+ * @param {object} enemy - Kẻ địch.
+ * @returns {string} Mô tả hành động sắp tới.
  */
 export function getEnemyIntentText(enemy) {
     if (!enemy || !enemy.nextAction) return '...';
-    const { type, value, block, status } = enemy.nextAction;
+    const { type, value, block, status, hits, enemyId } = enemy.nextAction;
     switch (type) {
         case 'ATTACK': return `Tấn công ${calculateDamage(value, enemy, store.player)} sát thương.`;
         case 'DEFEND': return `Phòng thủ ${block} giáp.`;
         case 'ATTACK_DEFEND': return `Tấn công ${calculateDamage(value, enemy, store.player)} và nhận ${block} giáp.`;
         case 'APPLY_STATUS': return `Gây hiệu ứng.`;
         case 'APPLY_STATUS_SELF': return `Tự cường hóa.`;
+        case 'MULTI_ATTACK': return `Tấn công ${calculateDamage(value, enemy, store.player)} x${hits} lần.`;
+        case 'SUMMON': return `Triệu hồi ${ENEMY_DATA[enemyId].name}.`;
         default: return 'Hành động bí ẩn';
     }
 }
 
-
-// --- Reward, Shop, Rest Logic ---
-
 /**
- * Generates card reward options after winning a combat.
+ * Tạo ra các lựa chọn lá bài thưởng sau khi thắng trận.
  */
 function generateCardReward() {
     const rewardPool = Object.keys(CARD_DATA).filter(id => id !== 'STRIKE' && id !== 'DEFEND');
-    store.cardRewardOptions = shuffleArray(rewardPool)
-        .slice(0, 3)
-        .map(id => CARD_DATA[id]);
+    store.cardRewardOptions = shuffleArray(rewardPool).slice(0, 3).map(id => CARD_DATA[id]);
 }
 
 /**
- * Generates items for the shop.
+ * Tạo ra phần thưởng di vật sau khi thắng trận Tinh anh.
+ */
+function generateRelicReward() {
+    const ownedRelicIds = store.relics.map(r => r.id);
+    const rewardPool = Object.values(RELIC_DATA).filter(r => !ownedRelicIds.includes(r.id));
+    if (rewardPool.length > 0) {
+        store.relicReward = shuffleArray(rewardPool)[0];
+    }
+}
+
+/**
+ * Tạo ra các mặt hàng cho cửa hàng.
  */
 function generateShopItems() {
-    // Cards
     const cardPool = Object.keys(CARD_DATA);
-    store.shop.cards = shuffleArray(cardPool).slice(0, 5).map(id => ({
-        card: { ...CARD_DATA[id], id, uuid: crypto.randomUUID(), isUpgraded: false },
-        price: 50 + getRandomInt(0, 25),
-        sold: false,
-    }));
-
-    // Relic
+    store.shop.cards = shuffleArray(cardPool).slice(0, 5).map(id => ({ card: { ...CARD_DATA[id], id, uuid: crypto.randomUUID(), isUpgraded: false }, price: 50 + getRandomInt(0, 25), sold: false }));
     const relicPool = Object.values(RELIC_DATA).filter(r => !store.relics.some(pr => pr.id === r.id));
     if (relicPool.length > 0) {
-        store.shop.relic = {
-            data: shuffleArray(relicPool)[0],
-            price: 150 + getRandomInt(-10, 10),
-            sold: false,
-        };
+        store.shop.relic = { data: shuffleArray(relicPool)[0], price: 150 + getRandomInt(-10, 10), sold: false };
     } else {
         store.shop.relic = null;
     }
-
-    // Services
     store.shop.cardRemoval.used = false;
 }
 
 /**
- * Enters the shop state and generates items.
+ * Chuyển trạng thái game sang cửa hàng và tạo các mặt hàng.
  */
 export function enterShop() {
     generateShopItems();

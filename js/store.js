@@ -89,8 +89,12 @@ export const store = reactive(getInitialState());
 // This is called when starting a new game.
 export function resetStore() {
     const initialState = getInitialState();
-    
+    // Preserve UI settings across resets
+    const uiSettings = {
+        ...store.ui
+    };
     Object.keys(initialState).forEach(key => {
         store[key] = initialState[key];
     });
+    store.ui = { ...store.ui, ...uiSettings };
 }

@@ -50,6 +50,9 @@ export function generateBranchingMap() {
     let nodeIdCounter = 0;
     const config = MAP_CONFIG;
 
+    const actBosses = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === 'BOSS' && ENEMY_DATA[id].act === store.currentAct);
+    const actBossId = shuffleArray(actBosses)[0];
+
     for (let floor = 0; floor < config.floors; floor++) {
         const floorNodes = [];
         let numNodes, nodeTypes;
@@ -59,13 +62,13 @@ export function generateBranchingMap() {
             nodeTypes = ['START'];
         } else if (floor === config.floors - 1) {
             numNodes = 1;
-            nodeTypes = ['BOSS'];
+            nodeTypes = [actBossId]; // Use the specific boss ID as the node type
         } else if (floor === Math.floor(config.floors * 0.4) || floor === config.floors - 2) { // Elite floors
             numNodes = getRandomInt(1, 2);
             nodeTypes = shuffleArray(['ELITE', 'SHOP', 'REST']).slice(0, numNodes);
         } else {
             numNodes = getRandomInt(config.nodesPerFloor[0], config.nodesPerFloor[1]);
-            const allTypes = ['MONSTER', 'MONSTER', 'MONSTER', 'SHOP', 'REST', 'MYSTERY', 'MYSTERY']; // Added MYSTERY
+            const allTypes = ['MONSTER', 'MONSTER', 'MONSTER', 'SHOP', 'REST', 'MYSTERY', 'MYSTERY'];
             nodeTypes = shuffleArray(allTypes).slice(0, numNodes);
         }
 
@@ -108,14 +111,11 @@ function findNodeById(nodeId) {
 }
 
 function getEnemyForNodeType(type) {
-    const pools = {
-        'MONSTER': ['CULTIST', 'JAW_WORM', 'LOOTER', 'FUNGI_BEAST'],
-        'ELITE': ['GREMLIN_NOB', 'SENTRY', 'GREMLIN_LEADER'],
-        'BOSS': ['SLIME_BOSS']
-    };
-    const pool = pools[type];
-    if (!pool || pool.length === 0) return 'CULTIST';
-    return pool[getRandomInt(0, pool.length - 1)];
+    const enemyPool = Object.keys(ENEMY_DATA).filter(id => 
+        ENEMY_DATA[id].type === type && ENEMY_DATA[id].act === store.currentAct
+    );
+    if (!enemyPool.length) return 'CULTIST'; // Fallback
+    return shuffleArray(enemyPool)[0];
 }
 
 export function startEncounter(node) {

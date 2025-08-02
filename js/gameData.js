@@ -45,17 +45,25 @@ export const CARD_DATA = {
 
 // --- ENEMY DEFINITIONS ---
 export const ENEMY_DATA = {
-    'CULTIST': { id: 'CULTIST', name: 'Cultist', maxHp: 48, goldReward: 15, image: './images/enemies/cultist.png', actions: [{ type: 'ATTACK', value: 7 }] },
-    'JAW_WORM': { id: 'JAW_WORM', name: 'Jaw Worm', maxHp: 42, goldReward: 20, image: './images/enemies/jaw_worm.png', actions: [{ type: 'ATTACK', value: 5 }, { type: 'ATTACK_DEFEND', value: 4, block: 6 }] },
-    'GREMLIN_NOB': { id: 'GREMLIN_NOB', name: 'Gremlin Nob', maxHp: 85, goldReward: 50, image: './images/enemies/gremlin_nob.png', actions: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }, { type: 'ATTACK', value: 12 }] },
-    'SLIME_BOSS': { id: 'SLIME_BOSS', name: 'Slime Boss', maxHp: 140, goldReward: 100, image: './images/enemies/slime_boss.png', splitOnDeath: { count: 2, enemyId: 'MEDIUM_SLIME' }, actions: [{ type: 'ATTACK', value: 15 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 1 }] },
-    'LARGE_SLIME': { id: 'LARGE_SLIME', name: 'Large Slime', maxHp: 65, goldReward: 30, image: './images/enemies/large_slime.png', splitOnDeath: { count: 2, enemyId: 'MEDIUM_SLIME' }, actions: [{ type: 'ATTACK', value: 10 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 1 }] },
-    'MEDIUM_SLIME': { id: 'MEDIUM_SLIME', name: 'Medium Slime', maxHp: 28, goldReward: 10, image: './images/enemies/medium_slime.png', actions: [{ type: 'ATTACK', value: 7 }] },
-    'LOOTER': { id: 'LOOTER', name: 'Looter', maxHp: 45, goldReward: 20, image: './images/enemies/looter.png', actions: [{ type: 'ATTACK', value: 10 }, { type: 'ATTACK_DEFEND', value: 6, block: 5 }] },
-    'FUNGI_BEAST': { id: 'FUNGI_BEAST', name: 'Fungi Beast', maxHp: 28, goldReward: 12, image: './images/enemies/fungi_beast.png', actions: [{ type: 'ATTACK', value: 6 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 1, duration: 1 }] },
-    'SENTRY': { id: 'SENTRY', name: 'Sentry', type: 'ELITE', maxHp: 78, goldReward: 40, image: './images/enemies/sentry.png', actions: [{ type: 'MULTI_ATTACK', value: 9, hits: 2 }] },
-    'GREMLIN_LEADER': { id: 'GREMLIN_LEADER', name: 'Gremlin Leader', type: 'ELITE', maxHp: 140, goldReward: 60, image: './images/enemies/gremlin_leader.png', actions: [{ type: 'ATTACK', value: 8 }, { type: 'SUMMON', enemyId: 'GREMLIN_MINION' }] },
-    'GREMLIN_MINION': { id: 'GREMLIN_MINION', name: 'Gremlin Minion', maxHp: 15, goldReward: 5, image: './images/enemies/gremlin_minion.png', actions: [{ type: 'ATTACK', value: 4 }] },
+    // Act 1 Enemies
+    'CULTIST': { id: 'CULTIST', name: 'Cultist', type: 'NORMAL', act: 1, maxHp: 48, goldReward: 15, image: './images/enemies/cultist.png', actions: [{ type: 'ATTACK', value: 7 }] },
+    'JAW_WORM': { id: 'JAW_WORM', name: 'Jaw Worm', type: 'NORMAL', act: 1, maxHp: 42, goldReward: 20, image: './images/enemies/jaw_worm.png', actions: [{ type: 'ATTACK', value: 5 }, { type: 'ATTACK_DEFEND', value: 4, block: 6 }] },
+    'LOOTER': { id: 'LOOTER', name: 'Looter', type: 'NORMAL', act: 1, maxHp: 45, goldReward: 20, image: './images/enemies/looter.png', actions: [{ type: 'ATTACK', value: 10 }, { type: 'ATTACK_DEFEND', value: 6, block: 5 }] },
+    'FUNGI_BEAST': { id: 'FUNGI_BEAST', name: 'Fungi Beast', type: 'NORMAL', act: 1, maxHp: 28, goldReward: 12, image: './images/enemies/fungi_beast.png', actions: [{ type: 'ATTACK', value: 6 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 1, duration: 1 }] },
+    'GREMLIN_MINION': { id: 'GREMLIN_MINION', name: 'Gremlin Minion', type: 'NORMAL', act: 1, maxHp: 15, goldReward: 5, image: './images/enemies/gremlin_minion.png', actions: [{ type: 'ATTACK', value: 4 }] },
+    
+    // Act 1 Elites
+    'GREMLIN_NOB': { id: 'GREMLIN_NOB', name: 'Gremlin Nob', type: 'ELITE', act: 1, maxHp: 85, goldReward: 50, image: './images/enemies/gremlin_nob.png', actions: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }, { type: 'ATTACK', value: 12 }] },
+    'SENTRY': { id: 'SENTRY', name: 'Sentry', type: 'ELITE', act: 1, maxHp: 78, goldReward: 40, image: './images/enemies/sentry.png', actions: [{ type: 'MULTI_ATTACK', value: 9, hits: 2 }] },
+    'GREMLIN_LEADER': { id: 'GREMLIN_LEADER', name: 'Gremlin Leader', type: 'ELITE', act: 1, maxHp: 140, goldReward: 60, image: './images/enemies/gremlin_leader.png', actions: [{ type: 'ATTACK', value: 8 }, { type: 'SUMMON', enemyId: 'GREMLIN_MINION' }] },
+
+    // Slime Gang (for Slime Boss)
+    'LARGE_SLIME': { id: 'LARGE_SLIME', name: 'Large Slime', type: 'NORMAL', act: 1, maxHp: 65, goldReward: 30, image: './images/enemies/large_slime.png', splitOnDeath: { count: 2, enemyId: 'MEDIUM_SLIME' }, actions: [{ type: 'ATTACK', value: 10 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 1 }] },
+    'MEDIUM_SLIME': { id: 'MEDIUM_SLIME', name: 'Medium Slime', type: 'NORMAL', act: 1, maxHp: 28, goldReward: 10, image: './images/enemies/medium_slime.png', actions: [{ type: 'ATTACK', value: 7 }] },
+
+    // Act 1 Bosses
+    'SLIME_BOSS': { id: 'SLIME_BOSS', name: 'Slime Boss', type: 'BOSS', act: 1, maxHp: 140, goldReward: 100, image: './images/enemies/slime_boss.png', splitOnDeath: { count: 2, enemyId: 'LARGE_SLIME' }, actions: [{ type: 'ATTACK', value: 15 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 1 }] },
+    'THE_GUARDIAN': { id: 'THE_GUARDIAN', name: 'The Guardian', type: 'BOSS', act: 1, maxHp: 240, goldReward: 100, image: './images/enemies/the_guardian.png', actions: [{ type: 'ATTACK', value: 20 }, { type: 'DEFEND', block: 15 }, { type: 'MULTI_ATTACK', value: 8, hits: 3 }] },
 };
 
 // --- RELIC DEFINITIONS ---
@@ -78,7 +86,7 @@ export const MAP_CONFIG = {
     width: 900,
     height: 1000,
     floors: 15,
-    nodesPerFloor: [2, 4],
+    nodesPerFloor: [2, 4], // min, max nodes per floor
     xPadding: 100,
     yPadding: 60,
     nodeRadius: 25,

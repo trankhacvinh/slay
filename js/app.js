@@ -242,7 +242,22 @@ createApp({
                 const newCard = { ...CARD_DATA[card.id], id: card.id, uuid: crypto.randomUUID(), isUpgraded: false };
                 store.deck.push(newCard);
                 store.cardRewardOptions = [];
-                actions.proceedToNextNode();
+                // Check if there is a relic reward waiting
+                if (store.relicReward) {
+                    store.gameState = 'RELIC_REWARD';
+                } else {
+                    actions.proceedToNextNode();
+                }
+            },
+
+            // Relic Rewards
+            selectRelicReward: () => {
+                if (store.relicReward) {
+                    soundManager.play('button');
+                    store.relics.push(deepCopy(store.relicReward));
+                    store.relicReward = null;
+                    actions.proceedToNextNode();
+                }
             }
         };
 
