@@ -1,94 +1,133 @@
-Deckbuilder Adventure Game
-Chào mừng bạn đến với dự án game thẻ bài phiêu lưu! Đây là một trò chơi thẻ bài chiến thuật theo lượt (turn-based deckbuilder) lấy cảm hứng từ các tựa game kinh điển như Slay the Spire. Người chơi sẽ xây dựng bộ bài của mình, chiến đấu với quái vật, thu thập di vật và đối mặt với những thử thách trên một bản đồ được tạo ngẫu nhiên.
+# Deckbuilder Adventure Game
 
-Các tính năng chính
-Bản đồ phiêu lưu ngẫu nhiên: Mỗi lần chơi là một hành trình mới với các nhánh rẽ, sự kiện và kẻ địch khác nhau.
+Chào mừng bạn đến với dự án game thẻ bài phiêu lưu! Đây là một trò chơi thẻ bài chiến thuật theo lượt (turn-based deckbuilder) lấy cảm hứng từ các tựa game kinh điển như **Slay the Spire**. Người chơi sẽ xây dựng bộ bài của mình, chiến đấu với quái vật, thu thập di vật và đối mặt với những thử thách trên một bản đồ được tạo ngẫu nhiên.
 
-Chiến đấu chiến thuật: Sử dụng năng lượng để chơi bài, kết hợp các lá bài tấn công, phòng thủ và kỹ năng để đánh bại kẻ thù.
+## Các tính năng chính
 
-Xây dựng bộ bài: Bắt đầu với một bộ bài cơ bản và thêm các lá bài mới mạnh mẽ hơn sau mỗi trận chiến thắng.
+- **Bản đồ phiêu lưu ngẫu nhiên**: Mỗi lần chơi là một hành trình mới với các nhánh rẽ, sự kiện và kẻ địch khác nhau.
 
-Hệ thống di vật (Relics): Thu thập các di vật mang lại hiệu ứng bị động mạnh mẽ, thay đổi lối chơi của bạn.
+- **Chiến đấu chiến thuật**: Sử dụng năng lượng để chơi bài, kết hợp các lá bài tấn công, phòng thủ và kỹ năng để đánh bại kẻ thù.
 
-Các sự kiện đa dạng: Gặp gỡ các phòng nghỉ ngơi (Rest Site) để hồi máu hoặc nâng cấp bài, và các cửa hàng (Shop) để mua bán.
+- **Xây dựng bộ bài**: Bắt đầu với một bộ bài cơ bản và thêm các lá bài mới mạnh mẽ hơn sau mỗi trận chiến thắng.
 
-Giao diện tùy biến: Cho phép người chơi thay đổi hình nền chiến đấu để có trải nghiệm mới mẻ.
+- **Hệ thống di vật (Relics)**: Thu thập các di vật mang lại hiệu ứng bị động mạnh mẽ, thay đổi lối chơi của bạn.
 
-Hành trình phát triển & Tái cấu trúc
+- **Các sự kiện đa dạng**: Gặp gỡ các phòng nghỉ ngơi (Rest Site) để hồi máu hoặc nâng cấp bài, và các cửa hàng (Shop) để mua bán.
+
+- **Giao diện tùy biến**: Cho phép người chơi thay đổi hình nền chiến đấu để có trải nghiệm mới mẻ.
+
+## Hành trình phát triển & Tái cấu trúc
+
 Dự án này đã trải qua một quá trình tái cấu trúc và nâng cấp lớn để chuyển từ một bản prototype sang một nền tảng vững chắc hơn.
 
-1. Trạng thái ban đầu
-Kiến trúc "God Object": Toàn bộ logic của game (trạng thái, xử lý chiến đấu, bản đồ, UI) được đặt trong một component Vue duy nhất (app.js). Điều này gây khó khăn cho việc bảo trì, mở rộng và gỡ lỗi.
+### 1. Trạng thái ban đầu
 
-Giao diện cơ bản: Giao diện chiến đấu ban đầu khá đơn giản, thiếu tính thẩm mỹ và các yếu tố UX quan trọng.
+- **Kiến trúc "God Object"**: Toàn bộ logic của game (trạng thái, xử lý chiến đấu, bản đồ, UI) được đặt trong một component Vue duy nhất (`app.js`). Điều này gây khó khăn cho việc bảo trì, mở rộng và gỡ lỗi.
 
-Lỗi tiềm ẩn: Tồn tại các lỗi logic và hiệu suất nghiêm trọng (ví dụ: SoundManager tạo AudioContext liên tục).
+- **Giao diện cơ bản**: Giao diện chiến đấu ban đầu khá đơn giản, thiếu tính thẩm mỹ và các yếu tố UX quan trọng.
 
-2. Tái cấu trúc kiến trúc (Refactoring)
-Để giải quyết các vấn đề trên, chúng ta đã áp dụng nguyên tắc Phân tách các mối quan tâm (Separation of Concerns) và chuyển sang kiến trúc module hóa:
+- **Lỗi tiềm ẩn**: Tồn tại các lỗi logic và hiệu suất nghiêm trọng (ví dụ: SoundManager tạo AudioContext liên tục).
 
-store.js: Trở thành "bộ não" của ứng dụng, là nguồn chân lý duy nhất (Single Source of Truth) quản lý toàn bộ trạng thái động của game bằng Vue.reactive.
+### 2. Tái cấu trúc kiến trúc (Refactoring)
 
-gameData.js: Tập trung toàn bộ dữ liệu tĩnh (thông tin lá bài, kẻ địch, di vật) vào một nơi, giúp logic trở nên sạch sẽ.
+Để giải quyết các vấn đề trên, chúng ta đã áp dụng nguyên tắc **Phân tách các mối quan tâm** (Separation of Concerns) và chuyển sang kiến trúc module hóa:
 
-Thư mục services/: Logic nghiệp vụ được chia thành các module chuyên biệt:
+- **`store.js`**: Trở thành "bộ não" của ứng dụng, là nguồn chân lý duy nhất (Single Source of Truth) quản lý toàn bộ trạng thái động của game bằng `Vue.reactive`.
 
-combatManager.js: Xử lý toàn bộ logic chiến đấu phức tạp.
+- **`gameData.js`**: Tập trung toàn bộ dữ liệu tĩnh (thông tin lá bài, kẻ địch, di vật) vào một nơi, giúp logic trở nên sạch sẽ.
 
-mapManager.js: Chịu trách nhiệm tạo và quản lý bản đồ.
+- **Thư mục `services/`**: Logic nghiệp vụ được chia thành các module chuyên biệt:
+  - `combatManager.js`: Xử lý toàn bộ logic chiến đấu phức tạp.
+  - `mapManager.js`: Chịu trách nhiệm tạo và quản lý bản đồ.
+  - `persistence.js`: Gói gọn logic lưu và tải game.
+  - `soundManager.js`: Quản lý âm thanh.
+  - `utility.js`: Chứa các hàm tiện ích chung.
 
-persistence.js: Gói gọn logic lưu và tải game.
+- **`app.js`**: Giờ đây đóng vai trò là điều phối viên (orchestrator), kết nối store và các services lại với nhau và cung cấp chúng cho giao diện.
 
-soundManager.js: Quản lý âm thanh.
+### 3. Nâng cấp UI/UX
 
-utility.js: Chứa các hàm tiện ích chung.
+- **Thiết kế lại màn hình chiến đấu**: Bố cục được sắp xếp lại hoàn toàn để tối ưu không gian, dễ nhìn hơn và mang lại cảm giác chuyên nghiệp.
 
-app.js: Giờ đây đóng vai trò là điều phối viên (orchestrator), kết nối store và các services lại với nhau và cung cấp chúng cho giao diện.
+- **Thêm hình ảnh nghệ thuật**: Tích hợp hình ảnh cho các lá bài và kẻ địch, làm cho thế giới game trở nên sống động.
 
-3. Nâng cấp UI/UX
-Thiết kế lại màn hình chiến đấu: Bố cục được sắp xếp lại hoàn toàn để tối ưu không gian, dễ nhìn hơn và mang lại cảm giác chuyên nghiệp.
+- **Tùy biến hình nền**: Thêm tính năng cho phép người chơi chọn hình nền chiến đấu yêu thích.
 
-Thêm hình ảnh nghệ thuật: Tích hợp hình ảnh cho các lá bài và kẻ địch, làm cho thế giới game trở nên sống động.
+- **Cải thiện tương tác với lá bài**:
+  - Hiệu ứng `:hover` được sửa lại để lá bài được đưa lên trên và xoay thẳng, giúp người chơi dễ dàng đọc nội dung.
+  - Thêm nút "Info" và cửa sổ xem chi tiết lá bài, cung cấp trải nghiệm người dùng tốt hơn.
 
-Tùy biến hình nền: Thêm tính năng cho phép người chơi chọn hình nền chiến đấu yêu thích.
+### 4. Sửa lỗi & Cải thiện Logic
 
-Cải thiện tương tác với lá bài:
+- **Lỗi Battle Trance**: Đã sửa lỗi logic khiến hiệu ứng "cấm rút bài" trở thành vĩnh viễn. Đồng thời, nâng cấp hệ thống hiệu ứng để các trạng thái như Vulnerable, Weak có thể tự hết hạn sau một số lượt nhất định.
 
-Hiệu ứng :hover được sửa lại để lá bài được đưa lên trên và xoay thẳng, giúp người chơi dễ dàng đọc nội dung.
+- **Lỗi Refresh giữa trận**: Đã khắc phục lỗi cho phép người chơi chiến thắng ngay lập tức bằng cách refresh trang giữa trận. Game giờ đây sẽ không lưu trạng thái khi đang chiến đấu, đảm bảo file save luôn hợp lệ.
 
-Thêm nút "Info" và cửa sổ xem chi tiết lá bài, cung cấp trải nghiệm người dùng tốt hơn.
+- **Tối ưu hiệu suất SoundManager**: Đã sửa lỗi nghiêm trọng về hiệu suất bằng cách chỉ khởi tạo AudioContext một lần duy nhất.
 
-4. Sửa lỗi & Cải thiện Logic
-Lỗi Battle Trance: Đã sửa lỗi logic khiến hiệu ứng "cấm rút bài" trở thành vĩnh viễn. Đồng thời, nâng cấp hệ thống hiệu ứng để các trạng thái như Vulnerable, Weak có thể tự hết hạn sau một số lượt nhất định.
+## Hướng dẫn chạy dự án
 
-Lỗi Refresh giữa trận: Đã khắc phục lỗi cho phép người chơi chiến thắng ngay lập tức bằng cách refresh trang giữa trận. Game giờ đây sẽ không lưu trạng thái khi đang chiến đấu, đảm bảo file save luôn hợp lệ.
+Do dự án sử dụng JavaScript Modules (import/export), bạn không thể mở file `index.html` trực tiếp bằng trình duyệt qua giao thức `file://`. Bạn cần chạy một máy chủ web cục bộ.
 
-Tối ưu hiệu suất SoundManager: Đã sửa lỗi nghiêm trọng về hiệu suất bằng cách chỉ khởi tạo AudioContext một lần duy nhất.
+### Cách 1: Dùng Live Server (VS Code)
 
-Hướng dẫn chạy dự án
-Do dự án sử dụng JavaScript Modules (import/export), bạn không thể mở file index.html trực tiếp bằng trình duyệt qua giao thức file://. Bạn cần chạy một máy chủ web cục bộ.
+1. Cài đặt tiện ích **Live Server** từ Marketplace của VS Code.
+2. Mở thư mục dự án trong VS Code.
+3. Nhấn vào nút "Go Live" ở góc dưới cùng bên phải.
 
-Cách 1: Dùng Live Server (VS Code)
-Cài đặt tiện ích Live Server từ Marketplace của VS Code.
+### Cách 2: Dùng Python
 
-Mở thư mục dự án trong VS Code.
+1. Mở Terminal hoặc Command Prompt.
+2. Di chuyển đến thư mục gốc của dự án.
+3. Chạy lệnh: `python3 -m http.server` (hoặc `python -m SimpleHTTPServer` cho Python 2).
+4. Mở trình duyệt và truy cập `http://localhost:8000`.
 
-Nhấn vào nút "Go Live" ở góc dưới cùng bên phải.
+## Lộ trình phát triển
 
-Cách 2: Dùng Python
-Mở Terminal hoặc Command Prompt.
+Đây là kế hoạch chi tiết để phát triển các tính năng tiếp theo cho game, được sắp xếp theo thứ tự ưu tiên.
 
-Di chuyển đến thư mục gốc của dự án.
+### Giai đoạn 1: Mở rộng nội dung ✅ (Đã hoàn thành)
 
-Chạy lệnh: python3 -m http.server (hoặc python -m SimpleHTTPServer cho Python 2).
+**Mục tiêu**: Tăng chiều sâu và giá trị chơi lại bằng cách thêm sự đa dạng vào gameplay cốt lõi.
 
-Mở trình duyệt và truy cập http://localhost:8000.
+**Kết quả**: Đã thêm 10 lá bài, 4 kẻ địch và 4 di vật mới. Bổ sung sự kiện "Bí ẩn" (?) vào bản đồ.
 
-Các hướng phát triển trong tương lai
-Thêm nhiều lá bài, kẻ địch, di vật và sự kiện hơn.
+### Giai đoạn 2: Xây dựng tiến trình có cấu trúc ✅ (Đã hoàn thành)
 
-Xây dựng hệ thống nhân vật với các bộ bài khởi đầu khác nhau.
+**Mục tiêu**: Tạo ra cảm giác phiêu lưu có mục tiêu rõ ràng và tiến trình dài hạn.
 
-Thêm các hiệu ứng hình ảnh và âm thanh tinh xảo hơn cho các hành động trong game.
+**Các bước thực hiện**:
 
-Xây dựng các tầng (Act) với các con trùm khác nhau.
+- **Thiết kế Tầng (Act)**: Cấu trúc game thành các Tầng, mỗi Tầng có một bộ quái vật, sự kiện và không khí riêng. Bắt đầu với Tầng 1.
+
+- **Tạo Trùm (Boss) mới**: Thiết kế và triển khai một con Trùm mới cho cuối Tầng 1.
+
+- **Cập nhật logic bản đồ**: Chỉnh sửa `mapManager.js` để tạo bản đồ theo Tầng và đảm bảo Trùm luôn xuất hiện ở cuối.
+
+- **Thêm phần thưởng Tinh anh**: Người chơi sẽ nhận được một di vật ngẫu nhiên sau khi đánh bại kẻ địch Tinh anh.
+
+### Giai đoạn 3: Hệ thống nhân vật 🔄 (Đang thực hiện)
+
+**Mục tiêu**: Cung cấp các lối chơi hoàn toàn khác nhau, tăng mạnh giá trị chơi lại.
+
+**Các bước thực hiện**:
+
+- **Thiết kế nhân vật mới**: Lên ý tưởng cho 2 nhân vật mới với chủ đề và lối chơi riêng (ví dụ: Sát thủ tập trung vào độc và bài 0-cost, Robot tập trung vào các quả cầu năng lượng).
+
+- **Tạo bộ bài & di vật khởi đầu**: Xây dựng bộ bài và di vật khởi đầu riêng cho mỗi nhân vật.
+
+- **Thêm màn hình chọn nhân vật**: Tạo giao diện cho phép người chơi chọn nhân vật khi bắt đầu một lượt chơi mới.
+
+- **Cập nhật logic game**: Điều chỉnh logic khởi tạo game để tải đúng dữ liệu dựa trên nhân vật đã chọn.
+
+### Giai đoạn 4: Hoàn thiện & Đánh bóng 📋 (Kế hoạch)
+
+**Mục tiêu**: Nâng cao trải nghiệm nghe-nhìn và cảm giác khi chơi.
+
+**Các bước thực hiện**:
+
+- **Thêm hiệu ứng hình ảnh (VFX)**: Tạo các hiệu ứng đặc biệt cho các lá bài quan trọng, các trạng thái (như trúng độc, bị choáng) và khi kẻ địch bị tiêu diệt.
+
+- **Thêm hiệu ứng âm thanh (SFX)**: Bổ sung các âm thanh riêng biệt cho từng loại hành động (đỡ đòn, tấn công chí mạng, sử dụng vật phẩm) để tăng sự phản hồi.
+
+- **Cải thiện Animation**: Làm mượt các animation hiện có và thêm các animation mới cho nhân vật và kẻ địch.
