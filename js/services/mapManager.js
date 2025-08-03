@@ -1,7 +1,7 @@
 /**
  * @file mapManager.js
- * Manages all logic related to the game map, including generation,
- * node connections, and player interaction with map nodes.
+ * Quản lý tất cả logic liên quan đến bản đồ game, bao gồm việc tạo,
+ * kết nối các node, và tương tác của người chơi với các node trên bản đồ.
  */
 
 import { store } from '../store.js';
@@ -10,8 +10,10 @@ import { getRandomInt, shuffleArray } from './utility.js';
 import { setupCombat, enterShop } from './combatManager.js';
 import { saveGame } from './persistence.js';
 
-// --- Map Generation ---
-
+/**
+ * Tạo các kết nối thông minh giữa các tầng để đảm bảo bản đồ có thể chơi được.
+ * @param {Array<Array<object>>} map - Cấu trúc dữ liệu bản đồ.
+ */
 function createSmartConnections(map) {
     for (let floor = 0; floor < map.length - 1; floor++) {
         const currentFloor = map[floor];
@@ -45,63 +47,53 @@ function createSmartConnections(map) {
     }
 }
 
+/**
+ * Tạo toàn bộ bản đồ ngẫu nhiên cho một lượt chơi.
+ */
 export function generateBranchingMap() {
     let newMap = [];
     let nodeIdCounter = 0;
     const config = MAP_CONFIG;
-
     const actBosses = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === 'BOSS' && ENEMY_DATA[id].act === store.currentAct);
     const actBossId = shuffleArray(actBosses)[0];
 
     for (let floor = 0; floor < config.floors; floor++) {
         const floorNodes = [];
         let numNodes, nodeTypes;
-
         if (floor === 0) {
-            numNodes = 1;
-            nodeTypes = ['START'];
+            numNodes = 1; nodeTypes = ['START'];
         } else if (floor === config.floors - 1) {
-            numNodes = 1;
-            nodeTypes = [actBossId]; // Use the specific boss ID as the node type
-        } else if (floor === Math.floor(config.floors * 0.4) || floor === config.floors - 2) { // Elite floors
-            numNodes = getRandomInt(1, 2);
-            nodeTypes = shuffleArray(['ELITE', 'SHOP', 'REST']).slice(0, numNodes);
+            numNodes = 1; nodeTypes = [actBossId];
+        } else if (floor === Math.floor(config.floors * 0.4) || floor === config.floors - 2) {
+            numNodes = getRandomInt(1, 2); nodeTypes = shuffleArray(['ELITE', 'SHOP', 'REST']).slice(0, numNodes);
         } else {
             numNodes = getRandomInt(config.nodesPerFloor[0], config.nodesPerFloor[1]);
             const allTypes = ['MONSTER', 'MONSTER', 'MONSTER', 'SHOP', 'REST', 'MYSTERY', 'MYSTERY'];
             nodeTypes = shuffleArray(allTypes).slice(0, numNodes);
         }
-
         const y = config.yPadding + floor * config.floorSpacing;
         const availableWidth = config.width - 2 * config.xPadding;
         const baseSpacing = numNodes > 1 ? availableWidth / (numNodes - 1) : 0;
         const startX = numNodes === 1 ? config.width / 2 : config.xPadding;
-
         for (let i = 0; i < numNodes; i++) {
             let x = startX + i * baseSpacing;
             if (numNodes > 1) x += getRandomInt(-20, 20);
             x = Math.max(config.xPadding, Math.min(config.width - config.xPadding, x));
-
-            floorNodes.push({
-                id: `node-${nodeIdCounter++}`,
-                floor: floor,
-                x: x,
-                y: y,
-                type: nodeTypes[i] || 'MONSTER',
-                connections: [],
-            });
+            floorNodes.push({ id: `node-${nodeIdCounter++}`, floor, x, y, type: nodeTypes[i] || 'MONSTER', connections: [] });
         }
         newMap.push(floorNodes);
     }
-
     createSmartConnections(newMap);
     store.map = newMap;
     const startNode = store.map[0][0];
     store.currentPath = [startNode.id];
 }
 
-// --- Map Interaction ---
-
+/**
+ * Tìm một node trên bản đồ bằng ID của nó.
+ * @param {string} nodeId - ID của node cần tìm.
+ * @returns {object | null}
+ */
 function findNodeById(nodeId) {
     for (const layer of store.map) {
         const found = layer.find(n => n.id === nodeId);
@@ -110,55 +102,57 @@ function findNodeById(nodeId) {
     return null;
 }
 
+/**
+ * Lấy một kẻ địch ngẫu nhiên dựa trên loại node và Tầng hiện tại.
+ * @param {string} type - Loại node ('MONSTER', 'ELITE').
+ * @returns {string} ID của một kẻ địch.
+ */
 function getEnemyForNodeType(type) {
-    const enemyPool = Object.keys(ENEMY_DATA).filter(id => 
-        ENEMY_DATA[id].type === type && ENEMY_DATA[id].act === store.currentAct
-    );
-    if (!enemyPool.length) return 'CULTIST'; // Fallback
+    const enemyPool = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === type && ENEMY_DATA[id].act === store.currentAct);
+    if (!enemyPool.length) return 'CULTIST';
     return shuffleArray(enemyPool)[0];
 }
 
+/**
+ * Bắt đầu một sự kiện khi người chơi click vào một node.
+ * @param {object} node - Đối tượng node được click.
+ */
 export function startEncounter(node) {
     if (!node || !isNodeReachable(node)) return;
     store.currentPath.push(node.id);
 
-    switch (node.type) {
-        case 'MONSTER':
-        case 'ELITE':
-        case 'BOSS':
-            const enemyId = getEnemyForNodeType(node.type);
-            setupCombat(enemyId);
-            break;
-        case 'REST':
-            store.gameState = 'REST_SITE';
-            break;
-        case 'SHOP':
-            enterShop();
-            break;
-        case 'MYSTERY':
-            // Simple mystery event: 50% chance for a shop, 50% for a rest site
-            if (Math.random() < 0.5) {
-                enterShop();
-            } else {
-                store.gameState = 'REST_SITE';
-            }
-            break;
-        case 'START':
-            proceedToNextNode();
-            break;
-        default:
-            console.warn(`Unknown node type: ${node.type}`);
-            proceedToNextNode();
-            break;
+    if (ENEMY_DATA[node.type]) {
+        setupCombat(node.type);
+    } else {
+        switch (node.type) {
+            case 'MONSTER':
+            case 'ELITE':
+                const enemyId = getEnemyForNodeType(node.type);
+                setupCombat(enemyId);
+                break;
+            case 'REST': store.gameState = 'REST_SITE'; break;
+            case 'SHOP': enterShop(); break;
+            case 'MYSTERY':
+                if (Math.random() < 0.5) enterShop();
+                else store.gameState = 'REST_SITE';
+                break;
+            case 'START': proceedToNextNode(); break;
+            default:
+                console.warn(`Unknown node type: ${node.type}`);
+                proceedToNextNode();
+                break;
+        }
     }
     saveGame();
 }
 
+/**
+ * Chuyển sang trạng thái tiếp theo sau khi một sự kiện kết thúc.
+ */
 export function proceedToNextNode() {
     const currentNodeId = store.currentPath[store.currentPath.length - 1];
     const currentNode = findNodeById(currentNodeId);
-
-    if (currentNode && currentNode.type === 'BOSS') {
+    if (currentNode && ENEMY_DATA[currentNode.type]?.type === 'BOSS') {
         store.gameState = 'VICTORY';
     } else {
         store.gameState = 'MAP';
@@ -166,18 +160,31 @@ export function proceedToNextNode() {
     saveGame();
 }
 
-// --- Map UI Helpers ---
-
+/**
+ * Kiểm tra xem một node có phải là vị trí hiện tại của người chơi không.
+ * @param {object} node - Node cần kiểm tra.
+ * @returns {boolean}
+ */
 export function isCurrentNode(node) {
     if (!node || store.currentPath.length === 0) return false;
     return store.currentPath[store.currentPath.length - 1] === node.id;
 }
 
+/**
+ * Kiểm tra xem một node đã được đi qua hay chưa.
+ * @param {object} node - Node cần kiểm tra.
+ * @returns {boolean}
+ */
 export function isNodeCleared(node) {
     if (!node) return false;
     return store.currentPath.includes(node.id) && !isCurrentNode(node);
 }
 
+/**
+ * Kiểm tra xem một node có thể được đi tới từ vị trí hiện tại không.
+ * @param {object} node - Node cần kiểm tra.
+ * @returns {boolean}
+ */
 export function isNodeReachable(node) {
     if (!node) return false;
     if (store.currentPath.length === 0) return node.type === 'START';
@@ -187,15 +194,13 @@ export function isNodeReachable(node) {
     return currentNode.connections && currentNode.connections.includes(node.id);
 }
 
+/**
+ * Lấy icon hiển thị cho một loại node.
+ * @param {string} type - Loại node.
+ * @returns {string} Icon tương ứng.
+ */
 export function getNodeIcon(type) {
-    const icons = {
-        'START': '🏠',
-        'MONSTER': '👹',
-        'ELITE': '💀',
-        'REST': '🔥',
-        'BOSS': '👑',
-        'SHOP': '💰',
-        'MYSTERY': '❓'
-    };
+    if (ENEMY_DATA[type]?.type === 'BOSS') return '👑';
+    const icons = { 'START': '🏠', 'MONSTER': '👹', 'ELITE': '💀', 'REST': '🔥', 'SHOP': '💰', 'MYSTERY': '❓' };
     return icons[type] || '?';
 }

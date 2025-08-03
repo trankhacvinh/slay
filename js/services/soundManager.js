@@ -1,17 +1,11 @@
 /**
  * @file soundManager.js
- * A performance-optimized sound management service for the game.
- * It initializes a single AudioContext and reuses it for all sound effects
- * to prevent performance degradation and browser errors.
+ * Dịch vụ quản lý âm thanh đã được tối ưu hóa hiệu suất cho game.
+ * Khởi tạo một AudioContext duy nhất và tái sử dụng nó cho tất cả các hiệu ứng âm thanh.
  */
 
-// --- Single AudioContext Initialization ---
-// The AudioContext is the most expensive object here. We create it only ONCE
-// when the module is first loaded. This is a critical performance fix.
 const audioContext = new (window.AudioContext || window.webkitAudioContext)();
 
-// --- Sound Effect Definitions ---
-// Centralizing sound parameters makes it easy to add or tweak sounds.
 const soundParams = {
     cardPlay: { freq: 440, dur: 0.1, type: 'sine' },
     damage: { freq: 220, dur: 0.2, type: 'square' },
@@ -30,63 +24,46 @@ class SoundManager {
     }
 
     /**
-     * Plays a sound effect by its name.
-     * @param {keyof soundParams} soundName The name of the sound to play.
+     * Phát một hiệu ứng âm thanh theo tên.
+     * @param {keyof soundParams} soundName - Tên của âm thanh cần phát.
      */
     play(soundName) {
-        // Do nothing if sound is disabled, context failed, or sound name is invalid
         if (!this.enabled || !audioContext || !soundParams[soundName]) {
             return;
         }
-
         const params = soundParams[soundName];
-
         try {
-            // Create the necessary audio nodes
             const oscillator = audioContext.createOscillator();
             const gainNode = audioContext.createGain();
-
-            // Connect nodes: oscillator -> gain -> destination (speakers)
             oscillator.connect(gainNode);
             gainNode.connect(audioContext.destination);
-
-            // Configure the oscillator (the sound wave itself)
             oscillator.frequency.value = params.freq;
             oscillator.type = params.type;
-
-            // Configure the gain node (volume control)
-            // This creates a smooth fade-in and fade-out effect for the beep
             gainNode.gain.setValueAtTime(0, audioContext.currentTime);
             gainNode.gain.linearRampToValueAtTime(this.volume, audioContext.currentTime + 0.01);
             gainNode.gain.exponentialRampToValueAtTime(0.001, audioContext.currentTime + params.dur);
-
-            // Start and stop the sound
             oscillator.start(audioContext.currentTime);
             oscillator.stop(audioContext.currentTime + params.dur);
         } catch (error) {
             console.warn(`Could not play sound: ${soundName}`, error);
-            // If context is suspended, try to resume it for the next time
             if (audioContext.state === 'suspended') {
                 audioContext.resume();
             }
         }
     }
 
-    /**
-     * Toggles the sound on or off.
-     */
+    /** Bật/tắt âm thanh. */
     toggle() {
         this.enabled = !this.enabled;
     }
 
     /**
-     * Sets the global volume for all sound effects.
-     * @param {number | string} newVolume - Volume level from 0.0 to 1.0.
+     * Đặt âm lượng chung cho tất cả hiệu ứng âm thanh.
+     * @param {number | string} newVolume - Mức âm lượng từ 0.0 đến 1.0.
      */
     setVolume(newVolume) {
         this.volume = Math.max(0, Math.min(1, parseFloat(newVolume)));
     }
 }
 
-// Export a single instance of the SoundManager to be used throughout the app.
 export const soundManager = new SoundManager();

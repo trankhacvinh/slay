@@ -296,11 +296,20 @@ function startPlayerTurn() {
     store.player.energy = store.player.maxEnergy;
     store.player.block = 0;
     
+    // Xử lý các trạng thái đầu lượt (ví dụ: Next Turn Block)
+    const nextTurnBlockStatus = store.player.statuses.find(s => s.id === 'NEXT_TURN_BLOCK');
+    if (nextTurnBlockStatus) {
+        store.player.block += nextTurnBlockStatus.amount;
+        showEffectNumber(store.player, nextTurnBlockStatus.amount, 'block');
+        // Gỡ bỏ trạng thái sau khi đã áp dụng
+        store.player.statuses = store.player.statuses.filter(s => s.id !== 'NEXT_TURN_BLOCK');
+    }
+    
     updateStatuses(store.player, 'start');
     if (checkCombatOver()) return;
 
     let initialDraw = 5;
-    if (store.relics.some(r => r.id === 'BAG_OF_PREPARATION')) {
+    if (store.relics.some(r => r.id === 'BAG_OF_PREPARATION') || store.relics.some(r => r.id === 'SNAKE_RING')) {
         initialDraw += 2;
     }
     drawCards(initialDraw);
@@ -397,7 +406,9 @@ function updateStatuses(target, phase) {
         }
         if (phase === 'end') {
             if (status.temporary) status.amount = 0;
-            if (status.duration !== null && status.duration !== undefined) status.duration--;
+            if (status.duration !== null && status.duration !== undefined) {
+                status.duration--;
+            }
         }
         if (status.amount <= 0 || (status.duration !== null && status.duration <= 0)) {
             statusesToRemove.push(status.id);

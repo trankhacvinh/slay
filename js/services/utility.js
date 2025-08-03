@@ -1,14 +1,13 @@
 /**
  * @file utility.js
- * Contains common utility functions used across the application.
- * These helpers are generic and can be reused in various contexts.
+ * Chứa các hàm tiện ích chung được sử dụng trên toàn bộ ứng dụng.
  */
 
 /**
- * Generates a random integer within a specified range (inclusive).
- * @param {number} min - The minimum value of the range.
- * @param {number} max - The maximum value of the range.
- * @returns {number} A random integer between min and max.
+ * Tạo một số nguyên ngẫu nhiên trong một khoảng cho trước (bao gồm cả min và max).
+ * @param {number} min - Giá trị nhỏ nhất.
+ * @param {number} max - Giá trị lớn nhất.
+ * @returns {number} Một số nguyên ngẫu nhiên.
  */
 export function getRandomInt(min, max) {
     min = Math.ceil(min);
@@ -17,9 +16,9 @@ export function getRandomInt(min, max) {
 }
 
 /**
- * Shuffles an array in place using the Fisher-Yates (aka Knuth) algorithm.
- * @param {Array<any>} array - The array to be shuffled.
- * @returns {Array<any>} The shuffled array.
+ * Xáo trộn một mảng bằng thuật toán Fisher-Yates.
+ * @param {Array<any>} array - Mảng cần xáo trộn.
+ * @returns {Array<any>} Một mảng mới đã được xáo trộn.
  */
 export function shuffleArray(array) {
     const shuffled = [...array];
@@ -31,12 +30,9 @@ export function shuffleArray(array) {
 }
 
 /**
- * Creates a deep copy of an object or array.
- * This is a simple implementation using JSON.stringify and JSON.parse.
- * Note: This will not work for objects with functions, undefined, or Symbols.
- * It's suitable for the kind of data we have in our store (plain objects, arrays, primitives).
- * @param {T} obj The object to clone.
- * @returns {T} A deep copy of the object.
+ * Tạo một bản sao sâu (deep copy) của một đối tượng hoặc mảng.
+ * @param {T} obj - Đối tượng cần sao chép.
+ * @returns {T} Một bản sao sâu của đối tượng.
  * @template T
  */
 export function deepCopy(obj) {

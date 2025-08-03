@@ -13,34 +13,56 @@ export const STATUS_INFO_DATA = {
     'WEAK': { id: 'WEAK', name: 'Weak', icon: '🤕', color: 'bg-gray-500 border-gray-300', description: 'Gây ít hơn 25% sát thương bằng Attack.' },
     'POISON': { id: 'POISON', name: 'Poison', icon: '☠️', color: 'bg-purple-600 border-purple-400', description: 'Mất máu bằng số độc, sau đó giảm độc đi 1.' },
     'NO_DRAW': { id: 'NO_DRAW', name: 'No Draw', icon: '🚫', color: 'bg-indigo-500 border-indigo-300', description: 'Không thể rút thêm bài trong lượt này.' },
+    'NEXT_TURN_BLOCK': { id: 'NEXT_TURN_BLOCK', name: 'Next Turn Block', icon: '⏳', color: 'bg-blue-500 border-blue-300', description: 'Sẽ nhận Giáp vào đầu lượt sau.' },
+};
+
+// --- CHARACTER DEFINITIONS ---
+export const CHARACTER_DATA = {
+    'IRONCLAD': {
+        id: 'IRONCLAD',
+        name: 'Chiến Binh Sắt',
+        description: 'Chiến binh còn sót lại của binh đoàn Sắt. Nhận sức mạnh từ giao kèo với quỷ.',
+        maxHp: 80,
+        relicId: 'BURNING_BLOOD',
+        deck: ['STRIKE', 'STRIKE', 'STRIKE', 'STRIKE', 'DEFEND', 'DEFEND', 'DEFEND', 'DEFEND', 'BASH']
+    },
+    'SILENT': {
+        id: 'SILENT',
+        name: 'Sát Thủ Lặng Lẽ',
+        description: 'Một thợ săn chết người từ vùng rừng sâu. Sử dụng dao găm và độc dược để hạ gục kẻ thù.',
+        maxHp: 70,
+        relicId: 'SNAKE_RING',
+        deck: ['STRIKE', 'STRIKE', 'STRIKE', 'STRIKE', 'STRIKE', 'DEFEND', 'DEFEND', 'DEFEND', 'DEFEND', 'DEFEND', 'SURVIVOR', 'NEUTRALIZE']
+    }
 };
 
 // --- CARD DEFINITIONS ---
 export const CARD_DATA = {
-    // Existing Cards
+    // General Cards
     'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 6 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
     'DEFEND': { id: 'DEFEND', name: 'Defend', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/defend.png', description: 'Nhận 5 giáp.', effects: [{ type: 'BLOCK', value: 5 }], upgraded: { description: 'Nhận 8 giáp.', effects: [{ type: 'BLOCK', value: 8 }] } },
+    
+    // Ironclad Cards
     'BASH': { id: 'BASH', name: 'Bash', cost: 2, type: 'Attack', target: 'SINGLE', image: './images/cards/bash.png', description: 'Gây 8 sát thương. Gây 2 Vulnerable.', effects: [{ type: 'DAMAGE', value: 8 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 2, duration: 2 }], upgraded: { cost: 1, description: 'Gây 10 sát thương. Gây 3 Vulnerable.', effects: [{ type: 'DAMAGE', value: 10 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 3, duration: 3 }] } },
     'FLEX': { id: 'FLEX', name: 'Flex', cost: 0, type: 'Skill', target: 'SELF', image: './images/cards/flex.png', description: 'Nhận 2 Strength. Vào cuối lượt, mất 2 Strength.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2, temporary: true }], upgraded: { description: 'Nhận 4 Strength. Vào cuối lượt, mất 4 Strength.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 4, temporary: true }] } },
+    'HEAVY_BLADE': { id: 'HEAVY_BLADE', name: 'Heavy Blade', cost: 2, type: 'Attack', target: 'SINGLE', image: './images/cards/heavy_blade.png', description: 'Gây 14 sát thương. Strength ảnh hưởng 3 lần lên lá bài này.', effects: [{ type: 'DAMAGE_SCALING_STRENGTH', value: 14, multiplier: 3 }], upgraded: { description: 'Gây 14 sát thương. Strength ảnh hưởng 5 lần lên lá bài này.', effects: [{ type: 'DAMAGE_SCALING_STRENGTH', value: 14, multiplier: 5 }] } },
+    'BODY_SLAM': { id: 'BODY_SLAM', name: 'Body Slam', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/body_slam.png', description: 'Gây sát thương bằng số Giáp hiện tại của bạn.', effects: [{ type: 'DAMAGE_FROM_BLOCK' }], upgraded: { cost: 0 } },
+
+    // Silent Cards
+    'SURVIVOR': { id: 'SURVIVOR', name: 'Survivor', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/survivor.png', description: 'Nhận 8 Giáp. Bỏ 1 lá bài.', effects: [{ type: 'BLOCK', value: 8 }, { type: 'DISCARD_RANDOM', value: 1 }], upgraded: { description: 'Nhận 11 Giáp. Bỏ 1 lá bài.', effects: [{ type: 'BLOCK', value: 11 }, { type: 'DISCARD_RANDOM', value: 1 }] } },
+    'NEUTRALIZE': { id: 'NEUTRALIZE', name: 'Neutralize', cost: 0, type: 'Attack', target: 'SINGLE', image: './images/cards/neutralize.png', description: 'Gây 3 sát thương. Gây 1 Weak.', effects: [{ type: 'DAMAGE', value: 3 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 1, duration: 1 }], upgraded: { description: 'Gây 4 sát thương. Gây 2 Weak.', effects: [{ type: 'DAMAGE', value: 4 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }] } },
+    'POISONED_STAB': { id: 'POISONED_STAB', name: 'Poisoned Stab', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/poisoned_stab.png', description: 'Gây 6 sát thương. Gây 3 Poison.', effects: [{ type: 'DAMAGE', value: 6 }, { type: 'APPLY_STATUS', status: 'POISON', value: 3 }], upgraded: { description: 'Gây 8 sát thương. Gây 4 Poison.', effects: [{ type: 'DAMAGE', value: 8 }, { type: 'APPLY_STATUS', status: 'POISON', value: 4 }] } },
+    'DEADLY_POISON': { id: 'DEADLY_POISON', name: 'Deadly Poison', cost: 1, type: 'Skill', target: 'SINGLE', image: './images/cards/deadly_poison.png', description: 'Gây 5 Poison.', effects: [{ type: 'APPLY_STATUS', status: 'POISON', value: 5 }], upgraded: { description: 'Gây 7 Poison.', effects: [{ type: 'APPLY_STATUS', status: 'POISON', value: 7 }] } },
+    'DODGE_AND_ROLL': { id: 'DODGE_AND_ROLL', name: 'Dodge and Roll', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/dodge_and_roll.png', description: 'Nhận 4 Giáp. Lượt sau nhận thêm 4 Giáp.', effects: [{ type: 'BLOCK', value: 4 }, { type: 'APPLY_STATUS_SELF', status: 'NEXT_TURN_BLOCK', value: 4 }], upgraded: { description: 'Nhận 6 Giáp. Lượt sau nhận thêm 6 Giáp.', effects: [{ type: 'BLOCK', value: 6 }, { type: 'APPLY_STATUS_SELF', status: 'NEXT_TURN_BLOCK', value: 6 }] } },
+
+    // Common Cards (can be found by any character)
     'INTIMIDATE': { id: 'INTIMIDATE', name: 'Intimidate', cost: 1, type: 'Skill', target: 'ALL', image: './images/cards/intimidate.png', description: 'Gây 1 Weak cho mọi kẻ địch.', effects: [{ type: 'APPLY_STATUS', status: 'WEAK', value: 1, duration: 1 }], upgraded: { description: 'Gây 2 Weak cho mọi kẻ địch.', effects: [{ type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }] } },
-    'POISON_STAB': { id: 'POISON_STAB', name: 'Poison Stab', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/poison_stab.png', description: 'Gây 4 sát thương. Gây 4 Poison.', effects: [{ type: 'DAMAGE', value: 4 }, { type: 'APPLY_STATUS', status: 'POISON', value: 4 }], upgraded: { description: 'Gây 6 sát thương. Gây 6 Poison.', effects: [{ type: 'DAMAGE', value: 6 }, { type: 'APPLY_STATUS', status: 'POISON', value: 6 }] } },
     'SHRUG_IT_OFF': { id: 'SHRUG_IT_OFF', name: 'Shrug It Off', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/shrug_it_off.png', description: 'Nhận 8 Giáp. Rút 1 lá bài.', effects: [{ type: 'BLOCK', value: 8 }, { type: 'DRAW', value: 1 }], upgraded: { description: 'Nhận 11 Giáp. Rút 1 lá bài.', effects: [{ type: 'BLOCK', value: 11 }, { type: 'DRAW', value: 1 }] } },
     'BLOODLETTING': { id: 'BLOODLETTING', name: 'Bloodletting', cost: 0, type: 'Skill', target: 'SELF', image: './images/cards/bloodletting.png', description: 'Mất 3 HP. Nhận 2 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 3 }, { type: 'GAIN_ENERGY', value: 2 }], upgraded: { description: 'Mất 3 HP. Nhận 3 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 3 }, { type: 'GAIN_ENERGY', value: 3 }] } },
     'BATTLE_TRANCE': { id: 'BATTLE_TRANCE', name: 'Battle Trance', cost: 0, type: 'Skill', target: 'SELF', image: './images/cards/battle_trance.png', description: 'Rút 3 lá bài. Bạn không thể rút thêm bài trong lượt này.', effects: [{ type: 'DRAW', value: 3 }, { type: 'APPLY_STATUS_SELF', status: 'NO_DRAW', value: 1, temporary: true }], upgraded: { description: 'Rút 4 lá bài. Bạn không thể rút thêm bài trong lượt này.', effects: [{ type: 'DRAW', value: 4 }, { type: 'APPLY_STATUS_SELF', status: 'NO_DRAW', value: 1, temporary: true }] } },
-    'ALL_OUT_ATTACK': { id: 'ALL_OUT_ATTACK', name: 'All-Out Attack', cost: 1, type: 'Attack', target: 'ALL', image: './images/cards/all_out_attack.png', description: 'Gây 10 sát thương cho TẤT CẢ kẻ địch. Bỏ 1 lá bài ngẫu nhiên trên tay.', effects: [{ type: 'DAMAGE', value: 10 }, { type: 'DISCARD_RANDOM', value: 1 }], upgraded: { description: 'Gây 14 sát thương cho TẤT CẢ kẻ địch. Bỏ 1 lá bài ngẫu nhiên trên tay.', effects: [{ type: 'DAMAGE', value: 14 }, { type: 'DISCARD_RANDOM', value: 1 }] } },
-    'HAVOC': { id: 'HAVOC', name: 'Havoc', cost: 1, type: 'Skill', target: 'SINGLE', exhaust: true, image: './images/cards/havoc.png', description: 'Chơi lá bài trên cùng của chồng bài rút và Exhaust nó.', effects: [{ type: 'PLAY_TOP_CARD' }], upgraded: { cost: 0, description: 'Chơi lá bài trên cùng của chồng bài rút và Exhaust nó.', effects: [{ type: 'PLAY_TOP_CARD' }] } },
-    
-    // New Cards
     'PUMMEL': { id: 'PUMMEL', name: 'Pummel', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/pummel.png', description: 'Gây 2 sát thương 4 lần.', effects: [{ type: 'DAMAGE', value: 2, hits: 4 }], upgraded: { description: 'Gây 2 sát thương 5 lần.', effects: [{ type: 'DAMAGE', value: 2, hits: 5 }] } },
     'ENTRENCH': { id: 'ENTRENCH', name: 'Entrench', cost: 2, type: 'Skill', target: 'SELF', image: './images/cards/entrench.png', description: 'Nhân đôi Giáp của bạn.', effects: [{ type: 'DOUBLE_BLOCK' }], upgraded: { cost: 1, description: 'Nhân đôi Giáp của bạn.' } },
     'ADRENALINE': { id: 'ADRENALINE', name: 'Adrenaline', cost: 0, type: 'Skill', target: 'SELF', exhaust: true, image: './images/cards/adrenaline.png', description: 'Nhận 1 Năng lượng. Rút 2 lá bài.', effects: [{ type: 'GAIN_ENERGY', value: 1 }, { type: 'DRAW', value: 2 }], upgraded: { description: 'Nhận 2 Năng lượng. Rút 2 lá bài.', effects: [{ type: 'GAIN_ENERGY', value: 2 }, { type: 'DRAW', value: 2 }] } },
-    'HEAVY_BLADE': { id: 'HEAVY_BLADE', name: 'Heavy Blade', cost: 2, type: 'Attack', target: 'SINGLE', image: './images/cards/heavy_blade.png', description: 'Gây 14 sát thương. Strength ảnh hưởng 3 lần lên lá bài này.', effects: [{ type: 'DAMAGE_SCALING_STRENGTH', value: 14, multiplier: 3 }], upgraded: { description: 'Gây 14 sát thương. Strength ảnh hưởng 5 lần lên lá bài này.', effects: [{ type: 'DAMAGE_SCALING_STRENGTH', value: 14, multiplier: 5 }] } },
-    'TRUE_GRIT': { id: 'TRUE_GRIT', name: 'True Grit', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/true_grit.png', description: 'Nhận 7 Giáp. Bỏ 1 lá bài ngẫu nhiên trên tay.', effects: [{ type: 'BLOCK', value: 7 }, { type: 'DISCARD_RANDOM', value: 1 }], upgraded: { description: 'Nhận 10 Giáp. Bỏ 1 lá bài ngẫu nhiên trên tay.', effects: [{ type: 'BLOCK', value: 10 }, { type: 'DISCARD_RANDOM', value: 1 }] } },
-    'OFFERING': { id: 'OFFERING', name: 'Offering', cost: 0, type: 'Skill', target: 'SELF', exhaust: true, image: './images/cards/offering.png', description: 'Mất 6 HP. Nhận 2 Năng lượng. Rút 3 lá bài.', effects: [{ type: 'LOSE_HP', value: 6 }, { type: 'GAIN_ENERGY', value: 2 }, { type: 'DRAW', value: 3 }], upgraded: { description: 'Mất 6 HP. Nhận 2 Năng lượng. Rút 5 lá bài.', effects: [{ type: 'LOSE_HP', value: 6 }, { type: 'GAIN_ENERGY', value: 2 }, { type: 'DRAW', value: 5 }] } },
-    'DISARM': { id: 'DISARM', name: 'Disarm', cost: 1, type: 'Skill', target: 'SINGLE', image: './images/cards/disarm.png', description: 'Gây 2 Weak.', effects: [{ type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }], upgraded: { description: 'Gây 3 Weak.', effects: [{ type: 'APPLY_STATUS', status: 'WEAK', value: 3, duration: 3 }] } },
-    'SEEING_RED': { id: 'SEEING_RED', name: 'Seeing Red', cost: 1, type: 'Skill', target: 'SELF', exhaust: true, image: './images/cards/seeing_red.png', description: 'Nhận 2 Năng lượng.', effects: [{ type: 'GAIN_ENERGY', value: 2 }], upgraded: { cost: 0 } },
-    'SECOND_WIND': { id: 'SECOND_WIND', name: 'Second Wind', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/second_wind.png', description: 'Nhận 5 Giáp với mỗi lá bài không phải Attack trên tay.', effects: [{ type: 'BLOCK_PER_NON_ATTACK', value: 5 }], upgraded: { description: 'Nhận 7 Giáp với mỗi lá bài không phải Attack trên tay.', effects: [{ type: 'BLOCK_PER_NON_ATTACK', value: 7 }] } },
-    'BODY_SLAM': { id: 'BODY_SLAM', name: 'Body Slam', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/body_slam.png', description: 'Gây sát thương bằng số Giáp hiện tại của bạn.', effects: [{ type: 'DAMAGE_FROM_BLOCK' }], upgraded: { cost: 0 } },
 };
 
 // --- ENEMY DEFINITIONS ---
@@ -68,7 +90,11 @@ export const ENEMY_DATA = {
 
 // --- RELIC DEFINITIONS ---
 export const RELIC_DATA = {
+    // Character-specific Relics
     'BURNING_BLOOD': { id: 'BURNING_BLOOD', name: 'Burning Blood', icon: '🩸', description: 'Vào cuối mỗi trận đấu, hồi 6 HP.' },
+    'SNAKE_RING': { id: 'SNAKE_RING', name: 'Snake Ring', icon: '🐍', description: 'Khi bắt đầu mỗi trận đấu, rút thêm 2 lá bài.' },
+    
+    // Common Relics
     'VAJRA': { id: 'VAJRA', name: 'Vajra', icon: '⚡', description: 'Khi bắt đầu trận đấu, nhận 1 Strength.' },
     'ODDLY_SMOOTH_STONE': { id: 'ODDLY_SMOOTH_STONE', name: 'Oddly Smooth Stone', icon: '⚪', description: 'Khi bắt đầu trận đấu, nhận 1 Dexterity.' },
     'PEN_NIB': { id: 'PEN_NIB', name: 'Pen Nib', icon: '✒️', description: 'Cứ mỗi 10 lá Attack được chơi, lá Attack tiếp theo gây gấp đôi sát thương.', counter: 0 },
@@ -86,7 +112,7 @@ export const MAP_CONFIG = {
     width: 900,
     height: 1000,
     floors: 15,
-    nodesPerFloor: [2, 4], // min, max nodes per floor
+    nodesPerFloor: [2, 4],
     xPadding: 100,
     yPadding: 60,
     nodeRadius: 25,

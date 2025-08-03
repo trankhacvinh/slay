@@ -1,15 +1,15 @@
 /**
  * @file app.js
- * Main entry point for the Vue application.
- * This file is responsible for initializing the Vue app, importing all necessary services,
- * and providing the reactive state and actions to the template.
+ * Điểm khởi đầu chính cho ứng dụng Vue.
+ * File này chịu trách nhiệm khởi tạo Vue, import tất cả các dịch vụ cần thiết,
+ * và cung cấp trạng thái reactive và các hành động (actions) cho template.
  */
 
 const { createApp, computed, onMounted, ref } = Vue;
 
-// Import reactive store and all action modules
+// Import store và tất cả các module hành động
 import { store, resetStore } from './store.js';
-import { CARD_DATA, RELIC_DATA, STATUS_INFO_DATA, MAP_CONFIG } from './gameData.js';
+import { CARD_DATA, RELIC_DATA, STATUS_INFO_DATA, MAP_CONFIG, CHARACTER_DATA } from './gameData.js';
 import { deepCopy } from './services/utility.js';
 import { soundManager } from './services/soundManager.js';
 import * as persistence from './services/persistence.js';
@@ -18,123 +18,85 @@ import * as combatManager from './services/combatManager.js';
 
 createApp({
     setup() {
-        const mapContainer = ref(null); // To get a reference to the map container element
+        const mapContainer = ref(null);
 
-        // --- GAME INITIALIZATION ---
-        function newGame() {
+        /** Khởi tạo một lượt chơi mới dựa trên nhân vật đã chọn. */
+        function startGame() {
+            if (!store.selectedCharacterId) return;
             soundManager.play('button');
-            resetStore(); // Reset the store to its initial state
             
-            // Setup initial player state
-            store.relics = [deepCopy(RELIC_DATA.BURNING_BLOOD)];
-            store.deck = [
-                ...Array(4).fill('STRIKE'), 
-                ...Array(4).fill('DEFEND'), 
-                'BASH', 
-                'FLEX'
-            ].map(id => ({ ...CARD_DATA[id], id, uuid: crypto.randomUUID(), isUpgraded: false }));
+            const charData = CHARACTER_DATA[store.selectedCharacterId];
+            const selectedId = store.selectedCharacterId;
+            resetStore();
+            store.selectedCharacterId = selectedId;
+            store.gameState = 'MAP';
+
+            store.player.hp = charData.maxHp;
+            store.player.maxHp = charData.maxHp;
+            store.relics = [deepCopy(RELIC_DATA[charData.relicId])];
+            store.deck = charData.deck.map(id => ({ ...CARD_DATA[id], id, uuid: crypto.randomUUID(), isUpgraded: false }));
 
             mapManager.generateBranchingMap();
             persistence.saveGame();
             
-            // Center map after it's rendered
             setTimeout(() => centerMapOnCurrentNode(), 100);
         }
 
+        /** Khởi tạo game khi tải trang, quyết định tải save hoặc bắt đầu mới. */
         function initGame() {
             if (persistence.loadGame()) {
-                // Game loaded successfully, update sound manager state
                 soundManager.enabled = store.ui.soundEnabled;
                 soundManager.setVolume(store.ui.soundVolume);
-                
-                // BUG FIX: Safety check. If the game somehow loads into a combat state,
-                // force it back to the map to prevent a soft-lock.
                 if (store.gameState === 'COMBAT') {
-                    console.warn('Loaded a combat state. Resetting to MAP to prevent soft-lock.');
                     store.gameState = 'MAP';
                 }
-
-                 setTimeout(() => centerMapOnCurrentNode(), 100);
+                setTimeout(() => centerMapOnCurrentNode(), 100);
             } else {
-                // No save data, start a new game
-                newGame();
+                store.gameState = 'CHARACTER_SELECT';
             }
         }
 
-        // --- UI ACTIONS ---
+        /** Cuộn bản đồ để căn giữa vào node hiện tại của người chơi. */
         function centerMapOnCurrentNode() {
             if (!mapContainer.value) return;
-
             const currentNodeId = store.currentPath[store.currentPath.length - 1];
             const currentNode = store.map.flat().find(n => n.id === currentNodeId);
             if (!currentNode) return;
-
             const containerWidth = mapContainer.value.clientWidth;
             const containerHeight = mapContainer.value.clientHeight;
             const scrollLeft = Math.max(0, currentNode.x - containerWidth / 2);
             const scrollTop = Math.max(0, currentNode.y - containerHeight / 2);
-
-            mapContainer.value.scrollTo({
-                left: scrollLeft,
-                top: scrollTop,
-                behavior: 'smooth'
-            });
+            mapContainer.value.scrollTo({ left: scrollLeft, top: scrollTop, behavior: 'smooth' });
         }
 
+        /** Mở cửa sổ xem một chồng bài cụ thể. */
         function viewPile(pileType) {
             soundManager.play('button');
             let cards = [];
             let title = '';
-
             switch (pileType) {
-                case 'draw':
-                    cards = [...store.drawPile];
-                    title = `Chồng Bài Rút (${cards.length})`;
-                    break;
-                case 'discard':
-                    cards = [...store.discardPile];
-                    title = `Chồng Bài Bỏ (${cards.length})`;
-                    break;
-                case 'exhaust':
-                    cards = [...store.exhaustPile];
-                    title = `Chồng Bài Loại Bỏ (${cards.length})`;
-                    break;
-                case 'deck':
-                    cards = [...store.deck];
-                    title = `Toàn Bộ Bài (${cards.length})`;
-                    break;
+                case 'draw': cards = [...store.drawPile]; title = `Chồng Bài Rút (${cards.length})`; break;
+                case 'discard': cards = [...store.discardPile]; title = `Chồng Bài Bỏ (${cards.length})`; break;
+                case 'exhaust': cards = [...store.exhaustPile]; title = `Chồng Bài Loại Bỏ (${cards.length})`; break;
+                case 'deck': cards = [...store.deck]; title = `Toàn Bộ Bài (${cards.length})`; break;
             }
             store.ui.pileViewer = { show: true, title, cards };
         }
         
-        // --- COMBINED ACTIONS OBJECT ---
-        // This object aggregates all functions that the template needs to call.
+        // Tập hợp tất cả các hành động mà template cần gọi
         const actions = {
-            // Game Flow
             initGame,
-            newGame,
-            resetGame: () => {
-                persistence.clearSaveData();
-                newGame();
-            },
-            
-            // Persistence
+            startGame,
+            resetGame: () => { persistence.clearSaveData(); resetStore(); },
             ...persistence,
-
-            // Map
             ...mapManager,
             proceedToNextNode: () => {
                 mapManager.proceedToNextNode();
-                if (store.gameState === 'MAP') {
-                    setTimeout(() => centerMapOnCurrentNode(), 100);
-                }
+                if (store.gameState === 'MAP') setTimeout(() => centerMapOnCurrentNode(), 100);
             },
-
-            // Combat - We now spread the combatManager and add a clean targetEnemy
             ...combatManager,
             targetEnemy: (enemy) => {
                  if (!store.targeting.active) return;
-                 // Call the dedicated function in combatManager to handle the targeted play
                  combatManager.completeTargetedPlay(enemy); 
             },
             updateTargetingCursor: (event) => {
@@ -143,16 +105,16 @@ createApp({
                     store.targeting.y = event.clientY;
                 }
             },
-
-            // UI & Sound
             toggleSound: () => {
                 soundManager.toggle();
                 store.ui.soundEnabled = soundManager.enabled;
                 soundManager.play('button');
+                persistence.saveGame();
             },
             updateVolume: (value) => {
                 soundManager.setVolume(value);
                 store.ui.soundVolume = value;
+                persistence.saveGame();
             },
             viewPile,
             closePileViewer: () => store.ui.pileViewer.show = false,
@@ -160,17 +122,12 @@ createApp({
                 store.ui.selectedBackground = bgUrl;
                 persistence.saveGame();
             },
-            // Get card style for fanning effect
             getCardStyle: (index, totalCards) => {
-                const rotationRange = 40; // Max rotation in degrees
+                const rotationRange = 40;
                 const rotation = (index - (totalCards - 1) / 2) * (rotationRange / totalCards);
                 const translateY = Math.abs(index - (totalCards - 1) / 2) * 10;
-                return {
-                    transform: `rotate(${rotation}deg) translateY(${translateY}px)`,
-                    zIndex: index
-                };
+                return { transform: `rotate(${rotation}deg) translateY(${translateY}px)`, zIndex: index };
             },
-            // Card Detail Viewer Actions
             showCardDetail: (card) => {
                 store.ui.cardDetailViewer.card = card;
                 store.ui.cardDetailViewer.show = true;
@@ -179,7 +136,6 @@ createApp({
                 store.ui.cardDetailViewer.show = false;
                 store.ui.cardDetailViewer.card = null;
             },
-            // Rest Site
             restOption: (option) => {
                 soundManager.play('button');
                 if (option === 'HEAL') {
@@ -200,8 +156,6 @@ createApp({
                 }
             },
             finishResting: () => actions.proceedToNextNode(),
-
-            // Shop
             buyCard: (item, index) => {
                 if (store.player.gold >= item.price && !item.sold) {
                     soundManager.play('button');
@@ -232,25 +186,20 @@ createApp({
                 if (index > -1) {
                     soundManager.play('button');
                     store.deck.splice(index, 1);
-                    store.gameState = 'SHOP'; // Return to shop
+                    store.gameState = 'SHOP';
                 }
             },
-            
-            // Card Rewards
             selectCardReward: (card) => {
                 soundManager.play('button');
                 const newCard = { ...CARD_DATA[card.id], id: card.id, uuid: crypto.randomUUID(), isUpgraded: false };
                 store.deck.push(newCard);
                 store.cardRewardOptions = [];
-                // Check if there is a relic reward waiting
                 if (store.relicReward) {
                     store.gameState = 'RELIC_REWARD';
                 } else {
                     actions.proceedToNextNode();
                 }
             },
-
-            // Relic Rewards
             selectRelicReward: () => {
                 if (store.relicReward) {
                     soundManager.play('button');
@@ -261,28 +210,19 @@ createApp({
             }
         };
 
-        // --- COMPUTED PROPERTIES ---
         const mapLines = computed(() => {
             const lines = [];
             if (!store.map || !Array.isArray(store.map)) return [];
-
             for (let floor = 0; floor < store.map.length - 1; floor++) {
                 const currentFloor = store.map[floor];
                 const nextFloor = store.map[floor + 1];
-
                 for (const node of currentFloor) {
                     for (const connectionId of node.connections) {
                         const targetNode = nextFloor.find(n => n.id === connectionId);
                         if (targetNode) {
                             const isPathActive = store.currentPath.includes(node.id) && store.currentPath.includes(targetNode.id);
                             const isReachable = mapManager.isNodeReachable(targetNode);
-                            lines.push({
-                                key: `${node.id}-${targetNode.id}`,
-                                x1: node.x, y1: node.y,
-                                x2: targetNode.x, y2: targetNode.y,
-                                cleared: isPathActive,
-                                reachable: isReachable,
-                            });
+                            lines.push({ key: `${node.id}-${targetNode.id}`, x1: node.x, y1: node.y, x2: targetNode.x, y2: targetNode.y, cleared: isPathActive, reachable: isReachable });
                         }
                     }
                 }
@@ -290,12 +230,10 @@ createApp({
             return lines;
         });
 
-        // --- LIFECYCLE HOOKS ---
         onMounted(() => {
             initGame();
         });
 
-        // --- RETURN TO TEMPLATE ---
         return {
             store,
             actions,
@@ -303,6 +241,8 @@ createApp({
             mapContainer,
             statusInfo: STATUS_INFO_DATA,
             mapConfig: MAP_CONFIG,
+            characters: CHARACTER_DATA,
+            relics: RELIC_DATA,
         };
     }
 }).mount('#app');
