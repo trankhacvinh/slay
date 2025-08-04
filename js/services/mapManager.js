@@ -59,6 +59,10 @@ export function generateBranchingMap() {
     const actBosses = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === 'BOSS' && ENEMY_DATA[id].act === store.currentAct);
     const actBossId = shuffleArray(actBosses)[0];
 
+    // Calculate dynamic height for the map
+    const mapHeight = config.getHeightForFloors ? config.getHeightForFloors(floors) : Math.max(config.height, floors * config.floorSpacing + config.yPadding * 2);
+    console.log(`Generating map for Act ${store.currentAct}: ${floors} floors, height: ${mapHeight}`);
+
     for (let floor = 0; floor < floors; floor++) {
         const floorNodes = [];
         let numNodes, nodeTypes;
@@ -201,28 +205,44 @@ export function proceedToNextAct() {
         generateBranchingMap();
         store.gameState = 'MAP';
         saveGame();
-    }, 3000); // Show transition for 3 seconds
+    }, 3000);
 }
 
 /**
  * Áp dụng phần thưởng khi chuyển Act
  */
 function applyActProgressionRewards() {
+    console.log('=== APPLYING ACT REWARDS ===');
+    
+    // Store rewards info for display
+    if (!store.actRewards) store.actRewards = {};
+    
     // Heal player
+    const oldHp = store.player.hp;
     const healAmount = Math.floor(store.player.maxHp * 0.75);
     store.player.hp = Math.min(store.player.maxHp, store.player.hp + healAmount);
-    
+    const actualHeal = store.player.hp - oldHp;
+    store.actRewards.heal = actualHeal;
+    console.log(`Healed ${actualHeal} HP (${oldHp} → ${store.player.hp})`);
+
     // Give gold bonus
     const goldBonus = store.currentAct * 50;
     store.player.gold += goldBonus;
-    
+    store.actRewards.gold = goldBonus;
+    console.log(`Gained ${goldBonus} gold`);
+
     // Upgrade a random card
     const upgradableCards = store.deck.filter(card => !card.isUpgraded);
     if (upgradableCards.length > 0) {
         const randomCard = shuffleArray(upgradableCards)[0];
         randomCard.isUpgraded = true;
+        store.actRewards.upgradedCard = randomCard.name || randomCard.id;
+        console.log(`Upgraded card: ${store.actRewards.upgradedCard}`);
+    } else {
+        store.actRewards.upgradedCard = null;
+        console.log('No cards available to upgrade');
     }
-    
+
     // Remove a curse if any
     const curses = store.deck.filter(card => card.curse);
     if (curses.length > 0) {
@@ -230,8 +250,16 @@ function applyActProgressionRewards() {
         const index = store.deck.findIndex(card => card.uuid === randomCurse.uuid);
         if (index > -1) {
             store.deck.splice(index, 1);
+            store.actRewards.removedCurse = randomCurse.name || randomCurse.id;
+            console.log(`Removed curse: ${store.actRewards.removedCurse}`);
         }
+    } else {
+        store.actRewards.removedCurse = null;
+        console.log('No curses to remove');
     }
+    
+    console.log('Act rewards applied:', store.actRewards);
+    console.log('=== REWARDS APPLICATION COMPLETE ===');
 }
 
 /**

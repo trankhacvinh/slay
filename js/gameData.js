@@ -41,7 +41,7 @@ export const CARD_DATA = {
     // General Cards
     'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 666 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
     'DEFEND': { id: 'DEFEND', name: 'Defend', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/defend.png', description: 'Nhận 5 giáp.', effects: [{ type: 'BLOCK', value: 5 }], upgraded: { description: 'Nhận 8 giáp.', effects: [{ type: 'BLOCK', value: 8 }] } },
-    
+
     // Ironclad Cards
     'BASH': { id: 'BASH', name: 'Bash', cost: 2, type: 'Attack', target: 'SINGLE', image: './images/cards/bash.png', description: 'Gây 8 sát thương. Gây 2 Vulnerable.', effects: [{ type: 'DAMAGE', value: 8 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 2, duration: 2 }], upgraded: { cost: 1, description: 'Gây 10 sát thương. Gây 3 Vulnerable.', effects: [{ type: 'DAMAGE', value: 10 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 3, duration: 3 }] } },
     'FLEX': { id: 'FLEX', name: 'Flex', cost: 0, type: 'Skill', target: 'SELF', image: './images/cards/flex.png', description: 'Nhận 2 Strength. Vào cuối lượt, mất 2 Strength.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2, temporary: true }], upgraded: { description: 'Nhận 4 Strength. Vào cuối lượt, mất 4 Strength.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 4, temporary: true }] } },
@@ -63,12 +63,12 @@ export const CARD_DATA = {
     'PUMMEL': { id: 'PUMMEL', name: 'Pummel', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/pummel.png', description: 'Gây 2 sát thương 4 lần.', effects: [{ type: 'DAMAGE', value: 2, hits: 4 }], upgraded: { description: 'Gây 2 sát thương 5 lần.', effects: [{ type: 'DAMAGE', value: 2, hits: 5 }] } },
     'ENTRENCH': { id: 'ENTRENCH', name: 'Entrench', cost: 2, type: 'Skill', target: 'SELF', image: './images/cards/entrench.png', description: 'Nhân đôi Giáp của bạn.', effects: [{ type: 'DOUBLE_BLOCK' }], upgraded: { cost: 1, description: 'Nhân đôi Giáp của bạn.' } },
     'ADRENALINE': { id: 'ADRENALINE', name: 'Adrenaline', cost: 0, type: 'Skill', target: 'SELF', exhaust: true, image: './images/cards/adrenaline.png', description: 'Nhận 1 Năng lượng. Rút 2 lá bài.', effects: [{ type: 'GAIN_ENERGY', value: 1 }, { type: 'DRAW', value: 2 }], upgraded: { description: 'Nhận 2 Năng lượng. Rút 2 lá bài.', effects: [{ type: 'GAIN_ENERGY', value: 2 }, { type: 'DRAW', value: 2 }] } },
-    
+
     // Special Event Cards
     'DARK_RITUAL': { id: 'DARK_RITUAL', name: 'Dark Ritual', cost: 2, type: 'Skill', target: 'SELF', image: './images/cards/dark_ritual.png', description: 'Nhận 3 Strength. Thêm 1 lá Curse vào deck.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 3 }, { type: 'ADD_CURSE_TO_DECK', curseId: 'WRITHING' }], upgraded: { description: 'Nhận 4 Strength. Thêm 1 lá Curse vào deck.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 4 }, { type: 'ADD_CURSE_TO_DECK', curseId: 'WRITHING' }] } },
     'BLOOD_PACT': { id: 'BLOOD_PACT', name: 'Blood Pact', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/dark_ritual.png', description: 'Mất 5 HP. Rút 3 lá bài. Nhận 2 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 5 }, { type: 'DRAW', value: 3 }, { type: 'GAIN_ENERGY', value: 2 }], upgraded: { description: 'Mất 4 HP. Rút 4 lá bài. Nhận 2 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 4 }, { type: 'DRAW', value: 4 }, { type: 'GAIN_ENERGY', value: 2 }] } },
     'DIVINE_FAVOR': { id: 'DIVINE_FAVOR', name: 'Divine Favor', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/adrenaline.png', description: 'Hồi 8 HP. Nhận 1 Dexterity.', effects: [{ type: 'HEAL', value: 8 }, { type: 'APPLY_STATUS_SELF', status: 'DEXTERITY', value: 1 }], upgraded: { description: 'Hồi 12 HP. Nhận 2 Dexterity.', effects: [{ type: 'HEAL', value: 12 }, { type: 'APPLY_STATUS_SELF', status: 'DEXTERITY', value: 2 }] } },
-    
+
     // Curse Cards
     'WRITHING': { id: 'WRITHING', name: 'Writhing', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_writhing.png', description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.', effects: [], curse: true, unplayable: true, endOfTurnEffect: { type: 'LOSE_HP', amount: 1 } },
     'CLUMSY': { id: 'CLUMSY', name: 'Clumsy', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_clumsy.png', description: 'Không thể chơi. Ethereal.', effects: [], curse: true, unplayable: true, ethereal: true },
@@ -85,7 +85,7 @@ export const ENEMY_DATA = {
     'LOOTER': { id: 'LOOTER', name: 'Looter', type: 'NORMAL', act: 1, maxHp: 45, goldReward: 20, image: './images/enemies/looter.png', actions: [{ type: 'ATTACK', value: 10 }, { type: 'ATTACK_DEFEND', value: 6, block: 5 }] },
     'FUNGI_BEAST': { id: 'FUNGI_BEAST', name: 'Fungi Beast', type: 'NORMAL', act: 1, maxHp: 28, goldReward: 12, image: './images/enemies/fungi_beast.png', actions: [{ type: 'ATTACK', value: 6 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 1, duration: 1 }] },
     'GREMLIN_MINION': { id: 'GREMLIN_MINION', name: 'Gremlin Minion', type: 'NORMAL', act: 1, maxHp: 15, goldReward: 5, image: './images/enemies/gremlin_minion.png', actions: [{ type: 'ATTACK', value: 4 }] },
-    
+
     // Act 1 Elites
     'GREMLIN_NOB': { id: 'GREMLIN_NOB', name: 'Gremlin Nob', type: 'ELITE', act: 1, maxHp: 85, goldReward: 50, image: './images/enemies/gremlin_nob.png', actions: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }, { type: 'ATTACK', value: 12 }] },
     'SENTRY': { id: 'SENTRY', name: 'Sentry', type: 'ELITE', act: 1, maxHp: 78, goldReward: 40, image: './images/enemies/sentry.png', actions: [{ type: 'MULTI_ATTACK', value: 9, hits: 2 }] },
@@ -138,7 +138,7 @@ export const RELIC_DATA = {
     // Character-specific Relics
     'BURNING_BLOOD': { id: 'BURNING_BLOOD', name: 'Burning Blood', icon: '🩸', description: 'Vào cuối mỗi trận đấu, hồi 6 HP.' },
     'SNAKE_RING': { id: 'SNAKE_RING', name: 'Snake Ring', icon: '🐍', description: 'Khi bắt đầu mỗi trận đấu, rút thêm 2 lá bài.' },
-    
+
     // Common Relics
     'VAJRA': { id: 'VAJRA', name: 'Vajra', icon: '⚡', description: 'Khi bắt đầu trận đấu, nhận 1 Strength.' },
     'ODDLY_SMOOTH_STONE': { id: 'ODDLY_SMOOTH_STONE', name: 'Oddly Smooth Stone', icon: '⚪', description: 'Khi bắt đầu trận đấu, nhận 1 Dexterity.' },
@@ -186,11 +186,12 @@ export const ACT_CONFIG = {
 // --- MAP CONFIGURATION ---
 export const MAP_CONFIG = {
     width: 900,
-    height: 1000,
+    height: 1000, // Base height, will be adjusted dynamically
     floors: 15, // Will be overridden by ACT_CONFIG
     nodesPerFloor: [2, 4],
     xPadding: 100,
     yPadding: 60,
     nodeRadius: 25,
     floorSpacing: 60,
+    getHeightForFloors: (floors) => Math.max(1000, floors * 60 + 120), // Dynamic height calculation
 };

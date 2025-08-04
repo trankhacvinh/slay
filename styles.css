@@ -718,16 +718,17 @@ body {
 /* Act Transition Styling */
 .act-transition-container {
     animation: fadeInUp 1s ease-out;
+    backdrop-filter: blur(10px);
 }
 
 @keyframes fadeInUp {
     from {
         opacity: 0;
-        transform: translateY(30px);
+        transform: translateY(50px) scale(0.9);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
     }
 }
 
@@ -752,7 +753,65 @@ body {
 }
 
 .loading-progress {
-    animation: loading 3s ease-in-out;
+    animation: loading 3s linear infinite;
+    width: 0%;
+}
+
+.loading-section {
+    animation: fadeIn 2s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+/* Enhanced visibility */
+.act-transition-container * {
+    position: relative;
+    z-index: 1;
+}
+
+/* Act Rewards Animation */
+.act-rewards {
+    animation: rewardsAppear 2s ease-out;
+}
+
+@keyframes rewardsAppear {
+    0% {
+        opacity: 0;
+        transform: translateY(20px) scale(0.95);
+    }
+    50% {
+        opacity: 0.7;
+        transform: translateY(-5px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Individual reward item animation */
+.act-rewards > div > div {
+    animation: rewardItemSlide 0.5s ease-out;
+    animation-fill-mode: both;
+}
+
+.act-rewards > div > div:nth-child(1) { animation-delay: 0.2s; }
+.act-rewards > div > div:nth-child(2) { animation-delay: 0.4s; }
+.act-rewards > div > div:nth-child(3) { animation-delay: 0.6s; }
+.act-rewards > div > div:nth-child(4) { animation-delay: 0.8s; }
+
+@keyframes rewardItemSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
 }
 
 /* Victory Stats Styling */

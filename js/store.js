@@ -70,6 +70,7 @@ function getInitialState() {
         npcCardReward: null,
         npcRelicReward: null,
         scryAmount: 0,
+        actRewards: null,
 
         // Trạng thái giao diện
         ui: {

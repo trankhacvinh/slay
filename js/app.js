@@ -398,6 +398,16 @@ createApp({
                 mapManager.proceedToNextAct();
                 console.log('Proceeded to Act:', store.currentAct);
             },
+            // Test Act transition screen directly
+            testActTransition: () => {
+                console.log('Testing Act transition screen...');
+                console.log('Current Act:', store.currentAct);
+                console.log('Act Name:', actions.getCurrentActName());
+                console.log('Act Description:', actions.getCurrentActDescription());
+                
+                store.gameState = 'ACT_TRANSITION';
+                console.log('Game state set to:', store.gameState);
+            },
             // Skip to specific Act
             skipToAct: (actNumber) => {
                 console.log(`Skipping to Act ${actNumber}...`);
@@ -406,6 +416,62 @@ createApp({
                 store.gameState = 'MAP';
                 console.log(`Now in Act ${store.currentAct}`);
                 persistence.saveGame();
+            },
+            // Debug function to check store state
+            debugStore: () => {
+                console.log('=== STORE DEBUG ===');
+                console.log('Game State:', store.gameState);
+                console.log('Current Act:', store.currentAct);
+                console.log('Act Name:', actions.getCurrentActName());
+                console.log('Act Description:', actions.getCurrentActDescription());
+                console.log('Player HP:', store.player.hp, '/', store.player.maxHp);
+                console.log('Player Gold:', store.player.gold);
+                console.log('Deck Size:', store.deck.length);
+                console.log('=== END DEBUG ===');
+            },
+            // Force show Act transition with proper data
+            forceActTransition: (actNumber = 2) => {
+                console.log(`Forcing Act ${actNumber} transition...`);
+                store.currentAct = actNumber;
+                
+                // Apply rewards first to show real data
+                const oldHp = store.player.hp;
+                const oldGold = store.player.gold;
+                
+                // Simulate rewards
+                store.actRewards = {
+                    heal: Math.floor(store.player.maxHp * 0.75) - (store.player.maxHp - store.player.hp),
+                    gold: actNumber * 50,
+                    upgradedCard: 'Strike',
+                    removedCurse: store.deck.find(c => c.curse)?.name || null
+                };
+                
+                store.gameState = 'ACT_TRANSITION';
+                console.log('Transition forced with rewards:', store.actRewards);
+                
+                // Auto-hide after 10 seconds for testing
+                setTimeout(() => {
+                    if (store.gameState === 'ACT_TRANSITION') {
+                        store.gameState = 'MAP';
+                        console.log('Auto-hidden transition screen');
+                    }
+                }, 10000);
+            },
+            // Test rewards application
+            testActRewards: () => {
+                console.log('Testing Act rewards...');
+                console.log('Before rewards:');
+                console.log('HP:', store.player.hp, '/', store.player.maxHp);
+                console.log('Gold:', store.player.gold);
+                console.log('Deck size:', store.deck.length);
+                
+                // Apply rewards manually for testing
+                mapManager.applyActProgressionRewards();
+                
+                console.log('After rewards:');
+                console.log('HP:', store.player.hp, '/', store.player.maxHp);
+                console.log('Gold:', store.player.gold);
+                console.log('Rewards data:', store.actRewards);
             }
         };
 
@@ -429,6 +495,12 @@ createApp({
             return lines;
         });
 
+        const mapHeight = computed(() => {
+            if (!store.map || !Array.isArray(store.map)) return MAP_CONFIG.height;
+            const floors = store.map.length;
+            return MAP_CONFIG.getHeightForFloors ? MAP_CONFIG.getHeightForFloors(floors) : Math.max(MAP_CONFIG.height, floors * MAP_CONFIG.floorSpacing + MAP_CONFIG.yPadding * 2);
+        });
+
         onMounted(() => {
             initGame();
         });
@@ -437,6 +509,7 @@ createApp({
             store,
             actions,
             mapLines,
+            mapHeight,
             mapContainer,
             statusInfo: STATUS_INFO_DATA,
             mapConfig: MAP_CONFIG,
