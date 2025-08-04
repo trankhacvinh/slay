@@ -131,3 +131,44 @@ Do dự án sử dụng JavaScript Modules (import/export), bạn không thể m
 - **Thêm hiệu ứng âm thanh (SFX)**: Bổ sung các âm thanh riêng biệt cho từng loại hành động (đỡ đòn, tấn công chí mạng, sử dụng vật phẩm) để tăng sự phản hồi.
 
 - **Cải thiện Animation**: Làm mượt các animation hiện có và thêm các animation mới cho nhân vật và kẻ địch.
+
+Notes:
+🎮 Những cải tiến thú vị có thể thêm vào game:
+1. Hệ thống Combo & Synergy nâng cao
+Combo Cards: Thêm các lá bài có hiệu ứng đặc biệt khi chơi cùng nhau
+Chain Effects: Lá bài kích hoạt hiệu ứng của lá bài khác
+Elemental System: Thêm hệ thống nguyên tố (Fire, Ice, Lightning) với tương tác
+2. Mechanics mới cho gameplay
+Overload System: Lá bài mạnh nhưng có side effect
+Momentum: Càng chơi nhiều bài cùng loại trong lượt, càng mạnh
+Ritual Cards: Lá bài yêu cầu "sacrifice" để có hiệu ứng lớn
+Transform Cards: Lá bài thay đổi thành lá khác sau khi dùng
+3. Hệ thống Artifacts & Equipment
+Weapon System: Vũ khí có thể nâng cấp, ảnh hưởng đến damage
+Armor Pieces: Giáp có passive effects khác nhau
+Consumable Items: Potion, scroll có thể dùng trong combat
+4. Dynamic Events & Choices
+Branching Events: Sự kiện có nhiều lựa chọn với hậu quả khác nhau
+Curse System: Lá bài "nguyền rủa" làm deck yếu đi
+Blessing System: Buff tạm thời cho cả run
+NPC Encounters: Gặp các nhân vật có thể trade, quest
+5. Advanced Combat Features
+Environmental Hazards: Bẫy, lửa, độc trong combat
+Multi-phase Bosses: Boss thay đổi pattern theo HP
+Minion Summoning: Hệ thống triệu hồi phức tạp hơn
+Positioning System: Vị trí ảnh hưởng đến damage/effects
+6. Meta-progression
+Unlock System: Mở khóa card/character mới qua achievements
+Daily Challenges: Thử thách hàng ngày với rule đặc biệt
+Leaderboards: Bảng xếp hạng theo score/time
+Collection Book: Track các card/relic đã thu thập
+7. Visual & Audio Enhancements
+Particle Effects: Hiệu ứng khi chơi bài, nhận damage
+Screen Shake: Feedback khi có damage lớn
+Dynamic Music: Nhạc thay đổi theo tình huống combat
+Card Animations: Animation khi hover, play, discard
+8. Quality of Life Features
+Deck Statistics: Xem thống kê về deck (avg cost, type distribution)
+Combat Log: Lịch sử các action trong combat
+Undo Last Action: Cho phép undo trong một số trường hợp
+Auto-save Multiple Slots: Nhiều slot save game
