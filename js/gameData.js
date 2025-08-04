@@ -39,7 +39,7 @@ export const CHARACTER_DATA = {
 // --- CARD DEFINITIONS ---
 export const CARD_DATA = {
     // General Cards
-    'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 6 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
+    'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 666 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
     'DEFEND': { id: 'DEFEND', name: 'Defend', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/defend.png', description: 'Nhận 5 giáp.', effects: [{ type: 'BLOCK', value: 5 }], upgraded: { description: 'Nhận 8 giáp.', effects: [{ type: 'BLOCK', value: 8 }] } },
     
     // Ironclad Cards
@@ -98,6 +98,39 @@ export const ENEMY_DATA = {
     // Act 1 Bosses
     'SLIME_BOSS': { id: 'SLIME_BOSS', name: 'Slime Boss', type: 'BOSS', act: 1, maxHp: 140, goldReward: 100, image: './images/enemies/slime_boss.png', splitOnDeath: { count: 2, enemyId: 'LARGE_SLIME' }, actions: [{ type: 'ATTACK', value: 15 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 1 }] },
     'THE_GUARDIAN': { id: 'THE_GUARDIAN', name: 'The Guardian', type: 'BOSS', act: 1, maxHp: 240, goldReward: 100, image: './images/enemies/the_guardian.png', actions: [{ type: 'ATTACK', value: 20 }, { type: 'DEFEND', block: 15 }, { type: 'MULTI_ATTACK', value: 8, hits: 3 }] },
+
+    // Act 2 Enemies
+    'SNAKE_PLANT': { id: 'SNAKE_PLANT', name: 'Snake Plant', type: 'NORMAL', act: 2, maxHp: 75, goldReward: 25, image: './images/enemies/snake_plant.png', actions: [{ type: 'ATTACK', value: 7 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 1, duration: 2 }] },
+    'SPHERE_GUARDIAN': { id: 'SPHERE_GUARDIAN', name: 'Sphere Guardian', type: 'NORMAL', act: 2, maxHp: 85, goldReward: 30, image: './images/enemies/sphere_guardian.png', actions: [{ type: 'ATTACK', value: 10 }, { type: 'DEFEND', block: 12 }] },
+    'CHOSEN': { id: 'CHOSEN', name: 'Chosen', type: 'NORMAL', act: 2, maxHp: 95, goldReward: 35, image: './images/enemies/chosen.png', actions: [{ type: 'ATTACK', value: 18 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 1 }] },
+    'BYRD': { id: 'BYRD', name: 'Byrd', type: 'NORMAL', act: 2, maxHp: 65, goldReward: 28, image: './images/enemies/byrd.png', actions: [{ type: 'MULTI_ATTACK', value: 4, hits: 3 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 1, duration: 2 }] },
+    'CENTURION': { id: 'CENTURION', name: 'Centurion', type: 'NORMAL', act: 2, maxHp: 76, goldReward: 32, image: './images/enemies/centurion.png', actions: [{ type: 'ATTACK', value: 12 }, { type: 'ATTACK_DEFEND', value: 8, block: 15 }] },
+
+    // Act 2 Elites
+    'GREMLIN_WIZARD': { id: 'GREMLIN_WIZARD', name: 'Gremlin Wizard', type: 'ELITE', act: 2, maxHp: 120, goldReward: 75, image: './images/enemies/gremlin_wizard.png', actions: [{ type: 'ATTACK', value: 25 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 2, duration: 2 }] },
+    'BOOK_OF_STABBING': { id: 'BOOK_OF_STABBING', name: 'Book of Stabbing', type: 'ELITE', act: 2, maxHp: 160, goldReward: 80, image: './images/enemies/book_of_stabbing.png', actions: [{ type: 'MULTI_ATTACK', value: 6, hits: 4 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }] },
+    'SLAVERS': { id: 'SLAVERS', name: 'Slavers', type: 'ELITE', act: 2, maxHp: 140, goldReward: 70, image: './images/enemies/slavers.png', actions: [{ type: 'ATTACK', value: 7 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 1, duration: 1 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 1, duration: 1 }] },
+
+    // Act 2 Bosses
+    'BRONZE_AUTOMATON': { id: 'BRONZE_AUTOMATON', name: 'Bronze Automaton', type: 'BOSS', act: 2, maxHp: 300, goldReward: 150, image: './images/enemies/bronze_automaton.png', actions: [{ type: 'ATTACK', value: 7 }, { type: 'MULTI_ATTACK', value: 9, hits: 2 }, { type: 'DEFEND', block: 20 }] },
+    'COLLECTOR': { id: 'COLLECTOR', name: 'The Collector', type: 'BOSS', act: 2, maxHp: 280, goldReward: 150, image: './images/enemies/collector.png', actions: [{ type: 'ATTACK', value: 18 }, { type: 'SUMMON', enemyId: 'SPHERE_GUARDIAN' }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 3 }] },
+    'CHAMP': { id: 'CHAMP', name: 'The Champ', type: 'BOSS', act: 2, maxHp: 350, goldReward: 150, image: './images/enemies/champ.png', actions: [{ type: 'ATTACK', value: 22 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }, { type: 'MULTI_ATTACK', value: 10, hits: 2 }] },
+
+    // Act 3 Enemies
+    'SPIKER': { id: 'SPIKER', name: 'Spiker', type: 'NORMAL', act: 3, maxHp: 110, goldReward: 40, image: './images/enemies/spiker.png', actions: [{ type: 'ATTACK', value: 15 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 3 }] },
+    'EXPLODER': { id: 'EXPLODER', name: 'Exploder', type: 'NORMAL', act: 3, maxHp: 30, goldReward: 35, image: './images/enemies/exploder.png', actions: [{ type: 'ATTACK', value: 30 }] },
+    'REPULSOR': { id: 'REPULSOR', name: 'Repulsor', type: 'NORMAL', act: 3, maxHp: 85, goldReward: 38, image: './images/enemies/repulsor.png', actions: [{ type: 'ATTACK', value: 13 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }] },
+    'DARKLINGS': { id: 'DARKLINGS', name: 'Darklings', type: 'NORMAL', act: 3, maxHp: 48, goldReward: 42, image: './images/enemies/darklings.png', actions: [{ type: 'MULTI_ATTACK', value: 6, hits: 2 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 1 }] },
+
+    // Act 3 Elites
+    'GIANT_HEAD': { id: 'GIANT_HEAD', name: 'Giant Head', type: 'ELITE', act: 3, maxHp: 500, goldReward: 100, image: './images/enemies/giant_head.png', actions: [{ type: 'ATTACK', value: 30 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }, { type: 'APPLY_STATUS', status: 'VULNERABLE', value: 2, duration: 2 }] },
+    'NEMESIS': { id: 'NEMESIS', name: 'Nemesis', type: 'ELITE', act: 3, maxHp: 200, goldReward: 90, image: './images/enemies/nemesis.png', actions: [{ type: 'MULTI_ATTACK', value: 7, hits: 3 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 3 }] },
+    'REPTOMANCER': { id: 'REPTOMANCER', name: 'Reptomancer', type: 'ELITE', act: 3, maxHp: 180, goldReward: 95, image: './images/enemies/reptomancer.png', actions: [{ type: 'ATTACK', value: 13 }, { type: 'SUMMON', enemyId: 'DARKLINGS' }, { type: 'MULTI_ATTACK', value: 16, hits: 2 }] },
+
+    // Act 3 Bosses
+    'AWAKENED_ONE': { id: 'AWAKENED_ONE', name: 'Awakened One', type: 'BOSS', act: 3, maxHp: 300, goldReward: 200, image: './images/enemies/awakened_one.png', actions: [{ type: 'ATTACK', value: 20 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 2 }, { type: 'MULTI_ATTACK', value: 6, hits: 4 }] },
+    'TIME_EATER': { id: 'TIME_EATER', name: 'Time Eater', type: 'BOSS', act: 3, maxHp: 450, goldReward: 200, image: './images/enemies/time_eater.png', actions: [{ type: 'ATTACK', value: 26 }, { type: 'APPLY_STATUS', status: 'WEAK', value: 2, duration: 2 }, { type: 'DEFEND', block: 30 }] },
+    'DONU_DECA': { id: 'DONU_DECA', name: 'Donu & Deca', type: 'BOSS', act: 3, maxHp: 250, goldReward: 200, image: './images/enemies/donu_deca.png', actions: [{ type: 'ATTACK', value: 10 }, { type: 'MULTI_ATTACK', value: 8, hits: 3 }, { type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 1 }] },
 };
 
 // --- RELIC DEFINITIONS ---
@@ -119,11 +152,42 @@ export const RELIC_DATA = {
     'BAG_OF_PREPARATION': { id: 'BAG_OF_PREPARATION', name: 'Bag of Preparation', icon: '🎒', description: 'Khi bắt đầu mỗi trận đấu, rút thêm 2 lá bài.' },
 };
 
+// --- ACT CONFIGURATION ---
+export const ACT_CONFIG = {
+    1: {
+        name: 'Hầm Ngục Cổ Đại',
+        description: 'Những tầng sâu đầu tiên của tháp bí ẩn.',
+        theme: 'dungeon',
+        background: './images/backgrounds/act1_bg.png',
+        floors: 15,
+        cardRewardTier: 'common',
+        relicRewardTier: 'common'
+    },
+    2: {
+        name: 'Thành Phố Cổ Đại',
+        description: 'Tàn tích của một nền văn minh đã mất.',
+        theme: 'city',
+        background: './images/backgrounds/act2_bg.png',
+        floors: 16,
+        cardRewardTier: 'uncommon',
+        relicRewardTier: 'uncommon'
+    },
+    3: {
+        name: 'Đỉnh Tháp Vô Tận',
+        description: 'Tầng cao nhất nơi ẩn chứa những bí mật cuối cùng.',
+        theme: 'spire',
+        background: './images/backgrounds/act3_bg.png',
+        floors: 17,
+        cardRewardTier: 'rare',
+        relicRewardTier: 'rare'
+    }
+};
+
 // --- MAP CONFIGURATION ---
 export const MAP_CONFIG = {
     width: 900,
     height: 1000,
-    floors: 15,
+    floors: 15, // Will be overridden by ACT_CONFIG
     nodesPerFloor: [2, 4],
     xPadding: 100,
     yPadding: 60,

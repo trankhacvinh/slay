@@ -5,7 +5,7 @@
  */
 
 import { store } from '../store.js';
-import { MAP_CONFIG, ENEMY_DATA } from '../gameData.js';
+import { MAP_CONFIG, ENEMY_DATA, ACT_CONFIG } from '../gameData.js';
 import { getRandomInt, shuffleArray } from './utility.js';
 import { setupCombat, enterShop } from './combatManager.js';
 import { saveGame } from './persistence.js';
@@ -54,17 +54,19 @@ export function generateBranchingMap() {
     let newMap = [];
     let nodeIdCounter = 0;
     const config = MAP_CONFIG;
+    const actConfig = ACT_CONFIG[store.currentAct];
+    const floors = actConfig ? actConfig.floors : config.floors;
     const actBosses = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === 'BOSS' && ENEMY_DATA[id].act === store.currentAct);
     const actBossId = shuffleArray(actBosses)[0];
 
-    for (let floor = 0; floor < config.floors; floor++) {
+    for (let floor = 0; floor < floors; floor++) {
         const floorNodes = [];
         let numNodes, nodeTypes;
         if (floor === 0) {
             numNodes = 1; nodeTypes = ['START'];
-        } else if (floor === config.floors - 1) {
+        } else if (floor === floors - 1) {
             numNodes = 1; nodeTypes = [actBossId];
-        } else if (floor === Math.floor(config.floors * 0.4) || floor === config.floors - 2) {
+        } else if (floor === Math.floor(floors * 0.4) || floor === floors - 2) {
             numNodes = getRandomInt(1, 2); nodeTypes = shuffleArray(['ELITE', 'SHOP', 'REST']).slice(0, numNodes);
         } else {
             numNodes = getRandomInt(config.nodesPerFloor[0], config.nodesPerFloor[1]);
@@ -169,11 +171,67 @@ export function proceedToNextNode() {
     const currentNodeId = store.currentPath[store.currentPath.length - 1];
     const currentNode = findNodeById(currentNodeId);
     if (currentNode && ENEMY_DATA[currentNode.type]?.type === 'BOSS') {
-        store.gameState = 'VICTORY';
+        // Check if this is the final act
+        if (store.currentAct >= 3) {
+            store.gameState = 'VICTORY';
+        } else {
+            // Proceed to next act
+            proceedToNextAct();
+        }
     } else {
         store.gameState = 'MAP';
     }
     saveGame();
+}
+
+/**
+ * Chuyển sang Act tiếp theo
+ */
+export function proceedToNextAct() {
+    store.currentAct++;
+    
+    // Show act transition screen
+    store.gameState = 'ACT_TRANSITION';
+    
+    // Apply act progression rewards
+    applyActProgressionRewards();
+    
+    // Generate new map for next act
+    setTimeout(() => {
+        generateBranchingMap();
+        store.gameState = 'MAP';
+        saveGame();
+    }, 3000); // Show transition for 3 seconds
+}
+
+/**
+ * Áp dụng phần thưởng khi chuyển Act
+ */
+function applyActProgressionRewards() {
+    // Heal player
+    const healAmount = Math.floor(store.player.maxHp * 0.75);
+    store.player.hp = Math.min(store.player.maxHp, store.player.hp + healAmount);
+    
+    // Give gold bonus
+    const goldBonus = store.currentAct * 50;
+    store.player.gold += goldBonus;
+    
+    // Upgrade a random card
+    const upgradableCards = store.deck.filter(card => !card.isUpgraded);
+    if (upgradableCards.length > 0) {
+        const randomCard = shuffleArray(upgradableCards)[0];
+        randomCard.isUpgraded = true;
+    }
+    
+    // Remove a curse if any
+    const curses = store.deck.filter(card => card.curse);
+    if (curses.length > 0) {
+        const randomCurse = shuffleArray(curses)[0];
+        const index = store.deck.findIndex(card => card.uuid === randomCurse.uuid);
+        if (index > -1) {
+            store.deck.splice(index, 1);
+        }
+    }
 }
 
 /**

@@ -123,6 +123,14 @@ createApp({
                 store.ui.selectedBackground = bgUrl;
                 persistence.saveGame();
             },
+            getCurrentActBackground: () => {
+                const actBackgrounds = {
+                    1: './images/backgrounds/bg1.png',
+                    2: './images/backgrounds/bg2.png', 
+                    3: './images/backgrounds/bg3.png'
+                };
+                return actBackgrounds[store.currentAct] || './images/backgrounds/bg1.png';
+            },
             getCardStyle: (index, totalCards) => {
                 const rotationRange = 40;
                 const rotation = (index - (totalCards - 1) / 2) * (rotationRange / totalCards);
@@ -338,6 +346,22 @@ createApp({
                 console.log('Starting test NPC...');
                 eventManager.startNPCEncounter('MYSTERIOUS_MERCHANT');
             },
+            // Act progression functions
+            getCurrentActName: () => {
+                const actConfig = { 1: { name: 'Hầm Ngục Cổ Đại' }, 2: { name: 'Thành Phố Cổ Đại' }, 3: { name: 'Đỉnh Tháp Vô Tận' } };
+                return actConfig[store.currentAct]?.name || 'Act Không Xác Định';
+            },
+            getCurrentActDescription: () => {
+                const actConfig = { 
+                    1: { description: 'Những tầng sâu đầu tiên của tháp bí ẩn.' }, 
+                    2: { description: 'Tàn tích của một nền văn minh đã mất.' }, 
+                    3: { description: 'Tầng cao nhất nơi ẩn chứa những bí mật cuối cùng.' } 
+                };
+                return actConfig[store.currentAct]?.description || 'Mô tả không có sẵn';
+            },
+            getActConfig: () => {
+                return { 1: { name: 'Hầm Ngục Cổ Đại' }, 2: { name: 'Thành Phố Cổ Đại' }, 3: { name: 'Đỉnh Tháp Vô Tận' } };
+            },
             // Test curse effects
             testCurseEffects: () => {
                 console.log('Testing curse effects...');
@@ -364,6 +388,24 @@ createApp({
                 // Manually trigger end of turn curse effects
                 eventManager.handleCursesEndOfTurn();
                 console.log('HP after curse effect:', store.player.hp);
+            },
+            // Test Act progression
+            testActProgression: () => {
+                console.log('Testing Act progression...');
+                console.log('Current Act:', store.currentAct);
+                
+                // Simulate act completion
+                mapManager.proceedToNextAct();
+                console.log('Proceeded to Act:', store.currentAct);
+            },
+            // Skip to specific Act
+            skipToAct: (actNumber) => {
+                console.log(`Skipping to Act ${actNumber}...`);
+                store.currentAct = actNumber;
+                mapManager.generateBranchingMap();
+                store.gameState = 'MAP';
+                console.log(`Now in Act ${store.currentAct}`);
+                persistence.saveGame();
             }
         };
 

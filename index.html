@@ -18,7 +18,7 @@
     <div id="app" class="min-h-screen flex flex-col relative" v-cloak>
         <div class="app-bg" :style="`background-image: url(${store.ui.selectedBackground})`">
 
-            <!-- Character Select Screen --> 
+            <!-- Character Select Screen -->
             <div v-if="store.gameState === 'CHARACTER_SELECT'" class="character-select-container">
                 <h1 class="text-5xl font-black mb-4 text-white">Chọn nhân vật</h1>
                 <p class="text-lg text-gray-400 mb-8">Bắt đầu cuộc hành trình của bạn.</p>
@@ -255,43 +255,46 @@
 
                         <!-- Event Screen -->
                         <div v-if="store.gameState === 'EVENT'"
-                        class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-purple-600 shadow-2xl">
-                        <div class="text-center mb-6">
-                            <div class="text-6xl mb-4">{{ store.currentEvent.image }}</div>
-                            <h2 class="text-3xl font-bold text-purple-300 mb-2">{{ store.currentEvent.name }}</h2>
-                            <p class="text-lg text-gray-300">{{ store.currentEvent.description }}</p>
-                        </div>
-                        <div class="space-y-4">
-                            <div v-for="choice in store.currentEvent.choices" :key="choice.id"
-                                @click="actions.makeEventChoice(choice)"
-                                class="event-choice p-4 bg-gray-700 rounded-lg border-2 border-gray-600 cursor-pointer hover:border-purple-400 transition-all"
-                                :class="{ 'opacity-50 cursor-not-allowed': choice.requirements && !actions.canMakeEventChoice(choice) }">
-                                <h3 class="text-xl font-bold text-white mb-2">{{ choice.text }}</h3>
-                                <p class="text-gray-300 mb-2">{{ choice.description }}</p>
-                                <div v-if="choice.requirements" class="text-sm text-yellow-400">
-                                    Yêu cầu:
-                                    <span v-for="req in choice.requirements" :key="req.type" class="ml-2">
-                                        <span v-if="req.type === 'GOLD'">{{ req.amount }} vàng</span>
-                                        <span v-else-if="req.type === 'HP'">{{ req.amount }} HP</span>
-                                        <span v-else-if="req.type === 'MAX_HP'">{{ req.amount }} HP tối đa</span>
-                                        <span v-else>{{ req.amount }} {{ req.type }}</span>
-                                    </span>
-                                </div>
-                                <div v-if="choice.effects && choice.effects.length > 0" class="text-sm text-blue-300 mt-2">
-                                    Hiệu ứng:
-                                    <span v-for="effect in choice.effects" :key="effect.type" class="ml-2">
-                                        <span v-if="effect.type === 'GAIN_GOLD'">+{{ effect.amount }} vàng</span>
-                                        <span v-else-if="effect.type === 'LOSE_GOLD'">-{{ effect.amount }} vàng</span>
-                                        <span v-else-if="effect.type === 'HEAL'">+{{ effect.amount }} HP</span>
-                                        <span v-else-if="effect.type === 'LOSE_HP'">-{{ effect.amount }} HP</span>
-                                        <span v-else-if="effect.type === 'GAIN_BLESSING'">Nhận phước lành</span>
-                                        <span v-else-if="effect.type === 'GAIN_CURSE'">Nhận lời nguyền</span>
-                                        <span v-else-if="effect.type === 'RANDOM_BLESSING_OR_CURSE'">{{ Math.floor(effect.chance * 100) }}% phước lành</span>
-                                    </span>
+                            class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-purple-600 shadow-2xl">
+                            <div class="text-center mb-6">
+                                <div class="text-6xl mb-4">{{ store.currentEvent.image }}</div>
+                                <h2 class="text-3xl font-bold text-purple-300 mb-2">{{ store.currentEvent.name }}</h2>
+                                <p class="text-lg text-gray-300">{{ store.currentEvent.description }}</p>
+                            </div>
+                            <div class="space-y-4">
+                                <div v-for="choice in store.currentEvent.choices" :key="choice.id"
+                                    @click="actions.makeEventChoice(choice)"
+                                    class="event-choice p-4 bg-gray-700 rounded-lg border-2 border-gray-600 cursor-pointer hover:border-purple-400 transition-all"
+                                    :class="{ 'opacity-50 cursor-not-allowed': choice.requirements && !actions.canMakeEventChoice(choice) }">
+                                    <h3 class="text-xl font-bold text-white mb-2">{{ choice.text }}</h3>
+                                    <p class="text-gray-300 mb-2">{{ choice.description }}</p>
+                                    <div v-if="choice.requirements" class="text-sm text-yellow-400">
+                                        Yêu cầu:
+                                        <span v-for="req in choice.requirements" :key="req.type" class="ml-2">
+                                            <span v-if="req.type === 'GOLD'">{{ req.amount }} vàng</span>
+                                            <span v-else-if="req.type === 'HP'">{{ req.amount }} HP</span>
+                                            <span v-else-if="req.type === 'MAX_HP'">{{ req.amount }} HP tối đa</span>
+                                            <span v-else>{{ req.amount }} {{ req.type }}</span>
+                                        </span>
+                                    </div>
+                                    <div v-if="choice.effects && choice.effects.length > 0"
+                                        class="text-sm text-blue-300 mt-2">
+                                        Hiệu ứng:
+                                        <span v-for="effect in choice.effects" :key="effect.type" class="ml-2">
+                                            <span v-if="effect.type === 'GAIN_GOLD'">+{{ effect.amount }} vàng</span>
+                                            <span v-else-if="effect.type === 'LOSE_GOLD'">-{{ effect.amount }}
+                                                vàng</span>
+                                            <span v-else-if="effect.type === 'HEAL'">+{{ effect.amount }} HP</span>
+                                            <span v-else-if="effect.type === 'LOSE_HP'">-{{ effect.amount }} HP</span>
+                                            <span v-else-if="effect.type === 'GAIN_BLESSING'">Nhận phước lành</span>
+                                            <span v-else-if="effect.type === 'GAIN_CURSE'">Nhận lời nguyền</span>
+                                            <span v-else-if="effect.type === 'RANDOM_BLESSING_OR_CURSE'">{{
+                                                Math.floor(effect.chance * 100) }}% phước lành</span>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
 
                         <!-- NPC Encounter Screen -->
                         <div v-if="store.gameState === 'NPC_ENCOUNTER'"
@@ -449,24 +452,30 @@
                         </div>
 
                         <!-- NPC Scry Screen -->
-                        <div v-if="store.gameState === 'NPC_SCRY'" class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-blue-600 shadow-2xl text-center">
+                        <div v-if="store.gameState === 'NPC_SCRY'"
+                            class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-blue-600 shadow-2xl text-center">
                             <h2 class="text-3xl font-bold mb-6 text-blue-300">Nhìn Thấy Tương Lai</h2>
-                            <p class="text-lg text-gray-300 mb-6">Thầy bói cho bạn thấy {{ store.scryAmount || 3 }} lá bài tiếp theo trong chồng rút:</p>
+                            <p class="text-lg text-gray-300 mb-6">Thầy bói cho bạn thấy {{ store.scryAmount || 3 }} lá
+                                bài tiếp theo trong chồng rút:</p>
                             <div class="flex gap-4 justify-center mb-6">
-                                <div v-for="(card, index) in store.drawPile.slice(0, store.scryAmount || 3)" :key="card.uuid"
+                                <div v-for="(card, index) in store.drawPile.slice(0, store.scryAmount || 3)"
+                                    :key="card.uuid"
                                     class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 border-blue-400 shadow-lg">
                                     <div class="flex justify-between items-start">
                                         <span class="font-bold text-sm" :class="{'text-green-400': card.isUpgraded}">
                                             {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
                                         </span>
-                                        <span class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                        <span
+                                            class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
                                             {{ actions.getCardData(card).cost }}
                                         </span>
                                     </div>
-                                    <div class="text-xs text-center my-auto" :class="{'text-green-300': card.isUpgraded}">
+                                    <div class="text-xs text-center my-auto"
+                                        :class="{'text-green-300': card.isUpgraded}">
                                         {{ actions.getCardData(card).description }}
                                     </div>
-                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}</div>
+                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+                                    </div>
                                 </div>
                             </div>
                             <button @click="actions.endNPCEncounter()"
@@ -562,10 +571,79 @@
                                     Lại</button>
                             </div>
 
+                            <!-- Act Transition Screen -->
+                            <div v-if="store.gameState === 'ACT_TRANSITION'" class="text-center">
+                                <div class="act-transition-container">
+                                    <h2 class="text-6xl font-bold mb-6 text-yellow-400 animate-pulse">ACT {{
+                                        store.currentAct }}</h2>
+                                    <h3 class="text-3xl font-bold mb-4 text-white">{{ actions.getCurrentActName() }}
+                                    </h3>
+                                    <p class="text-xl text-gray-300 mb-8 max-w-2xl mx-auto">{{
+                                        actions.getCurrentActDescription() }}</p>
+
+                                    <div class="act-rewards bg-gray-800 rounded-lg p-6 max-w-md mx-auto">
+                                        <h4 class="text-xl font-bold mb-4 text-green-400">Phần Thưởng Chuyển Act</h4>
+                                        <div class="space-y-2 text-left">
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-red-500">❤️</span>
+                                                <span>Hồi phục 75% HP tối đa</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-yellow-400">💰</span>
+                                                <span>Nhận {{ store.currentAct * 50 }} vàng</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-green-400">⬆️</span>
+                                                <span>Nâng cấp 1 lá bài ngẫu nhiên</span>
+                                            </div>
+                                            <div class="flex items-center gap-2">
+                                                <span class="text-blue-400">✨</span>
+                                                <span>Loại bỏ 1 lá Curse (nếu có)</span>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="mt-8">
+                                        <div class="loading-bar bg-gray-700 rounded-full h-2 w-64 mx-auto">
+                                            <div class="loading-progress bg-yellow-400 h-2 rounded-full animate-pulse"
+                                                style="width: 100%; animation: loading 3s ease-in-out;"></div>
+                                        </div>
+                                        <p class="text-gray-400 mt-2">Chuẩn bị cho thử thách mới...</p>
+                                    </div>
+                                </div>
+                            </div>
+
                             <!-- Victory Screen -->
                             <div v-if="store.gameState === 'VICTORY'" class="text-center">
                                 <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>
-                                <p class="mb-6">Bạn đã vượt qua mọi thử thách!</p>
+                                <p class="mb-4 text-xl">Bạn đã chinh phục toàn bộ {{
+                                    Object.keys(actions.getActConfig()).length }} Act!</p>
+                                <div class="victory-stats bg-gray-800 rounded-lg p-6 max-w-md mx-auto mb-6">
+                                    <h3 class="text-xl font-bold mb-4 text-yellow-400">Thống Kê Cuối Game</h3>
+                                    <div class="space-y-2 text-left">
+                                        <div class="flex justify-between">
+                                            <span>Act hoàn thành:</span>
+                                            <span class="text-green-400">{{ store.currentAct }}/3</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>HP còn lại:</span>
+                                            <span class="text-red-400">{{ store.player.hp }}/{{ store.player.maxHp
+                                                }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Vàng thu được:</span>
+                                            <span class="text-yellow-400">{{ store.player.gold }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Số lá bài:</span>
+                                            <span class="text-purple-400">{{ store.deck.length }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Di vật sở hữu:</span>
+                                            <span class="text-orange-400">{{ store.relics.length }}</span>
+                                        </div>
+                                    </div>
+                                </div>
                                 <button @click="actions.resetGame()"
                                     class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
                                     Lại</button>
@@ -624,7 +702,8 @@
                                 <div v-if="store.deck.filter(c => actions.getCardData(c)?.curse).length > 0"
                                     class="flex items-center gap-1">
                                     <span class="text-red-400">💀</span>
-                                    <span class="text-white">{{ store.deck.filter(c => actions.getCardData(c)?.curse).length }}</span>
+                                    <span class="text-white">{{ store.deck.filter(c =>
+                                        actions.getCardData(c)?.curse).length }}</span>
                                 </div>
                             </div>
                         </div>
@@ -703,12 +782,16 @@
                                 <h3 class="text-xl font-bold mb-3 text-red-400">💀 Lời Nguyền ({{
                                     store.deck.filter(c => actions.getCardData(c)?.curse).length }})</h3>
                                 <div class="grid grid-cols-2 gap-3">
-                                    <div v-for="curse in store.deck.filter(c => actions.getCardData(c)?.curse)" :key="curse.uuid"
+                                    <div v-for="curse in store.deck.filter(c => actions.getCardData(c)?.curse)"
+                                        :key="curse.uuid"
                                         class="curse-item bg-red-900 rounded-lg p-3 text-center border border-red-500 hover:bg-red-800 transition-all">
                                         <div class="text-2xl mb-1">💀</div>
-                                        <div class="text-sm font-bold text-red-300">{{ actions.getCardData(curse).name }}</div>
-                                        <div class="text-xs text-red-200 mt-1">{{ actions.getCardData(curse).description }}</div>
-                                        <div class="text-xs text-gray-400 mt-1">{{ actions.getCardData(curse).type }}</div>
+                                        <div class="text-sm font-bold text-red-300">{{ actions.getCardData(curse).name
+                                            }}</div>
+                                        <div class="text-xs text-red-200 mt-1">{{ actions.getCardData(curse).description
+                                            }}</div>
+                                        <div class="text-xs text-gray-400 mt-1">{{ actions.getCardData(curse).type }}
+                                        </div>
                                     </div>
                                 </div>
                             </div>
