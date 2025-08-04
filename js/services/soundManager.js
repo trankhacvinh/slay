@@ -14,7 +14,9 @@ const soundParams = {
     defeat: { freq: 110, dur: 0.5, type: 'sawtooth' },
     button: { freq: 330, dur: 0.05, type: 'sine' },
     draw: { freq: 550, dur: 0.08, type: 'sine' },
-    block: { freq: 400, dur: 0.12, type: 'triangle' }
+    block: { freq: 400, dur: 0.12, type: 'triangle' },
+    curse: { freq: 150, dur: 0.4, type: 'sawtooth' },
+    blessing: { freq: 800, dur: 0.25, type: 'sine' }
 };
 
 class SoundManager {

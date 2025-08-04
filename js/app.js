@@ -15,6 +15,7 @@ import { soundManager } from './services/soundManager.js';
 import * as persistence from './services/persistence.js';
 import * as mapManager from './services/mapManager.js';
 import * as combatManager from './services/combatManager.js';
+import * as eventManager from './services/eventManager.js';
 
 createApp({
     setup() {
@@ -219,6 +220,56 @@ createApp({
             getCharacterIcon: () => {
                 if (!store.selectedCharacterId) return '❓';
                 return store.selectedCharacterId === 'IRONCLAD' ? '⚔️' : '🗡️';
+            },
+            ...eventManager,
+            // Event-specific actions
+            eventUpgradeCard: (uuid) => {
+                const card = store.deck.find(c => c.uuid === uuid);
+                if (card && !card.isUpgraded && store.eventUpgradeCount > 0) {
+                    card.isUpgraded = true;
+                    store.eventUpgradeCount--;
+                    soundManager.play('button');
+                    if (store.eventUpgradeCount === 0) {
+                        actions.proceedToNextNode();
+                    }
+                }
+            },
+            selectNPCCardReward: () => {
+                if (store.npcCardReward) {
+                    soundManager.play('button');
+                    const newCard = {
+                        ...store.npcCardReward,
+                        uuid: crypto.randomUUID(),
+                        isUpgraded: false
+                    };
+                    store.deck.push(newCard);
+                    store.npcCardReward = null;
+                    eventManager.endNPCEncounter();
+                }
+            },
+            selectNPCRelicReward: () => {
+                if (store.npcRelicReward) {
+                    soundManager.play('button');
+                    store.relics.push(deepCopy(store.npcRelicReward));
+                    store.npcRelicReward = null;
+                    eventManager.endNPCEncounter();
+                }
+            },
+            npcRemoveCard: (uuid) => {
+                const index = store.deck.findIndex(c => c.uuid === uuid);
+                if (index > -1) {
+                    soundManager.play('button');
+                    store.deck.splice(index, 1);
+                    eventManager.endNPCEncounter();
+                }
+            },
+            npcUpgradeCard: (uuid) => {
+                const card = store.deck.find(c => c.uuid === uuid);
+                if (card && !card.isUpgraded) {
+                    card.isUpgraded = true;
+                    soundManager.play('button');
+                    eventManager.endNPCEncounter();
+                }
             }
         };
 

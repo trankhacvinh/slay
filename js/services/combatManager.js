@@ -68,6 +68,12 @@ function applyEffect(effect, primaryTarget, cardData) {
         case 'APPLY_STATUS_SELF':
             applyStatus(store.player, effect.status, effect.value, effect.duration, effect.temporary);
             break;
+            
+        case 'ADD_CURSE_TO_DECK':
+            import('./eventManager.js').then(({ addCurseToDecK }) => {
+                addCurseToDecK(effect.curseId);
+            });
+            break;
         
         case 'GAIN_ENERGY':
             store.player.energy += effect.value;
@@ -284,6 +290,11 @@ export function setupCombat(enemyId) {
     if (store.relics.some(r => r.id === 'VAJRA')) applyStatus(store.player, 'STRENGTH', 1);
     if (store.relics.some(r => r.id === 'ODDLY_SMOOTH_STONE')) applyStatus(store.player, 'DEXTERITY', 1);
     if (store.relics.some(r => r.id === 'ANCHOR')) store.player.block += 10;
+    
+    // Apply blessing effects
+    import('./eventManager.js').then(({ applyBlessingsOnCombatStart }) => {
+        applyBlessingsOnCombatStart();
+    });
 
     startPlayerTurn();
 }
@@ -322,6 +333,25 @@ export function endPlayerTurn() {
     if (store.turnState !== 'PLAYER_TURN') return;
     soundManager.play('button');
     store.turnState = 'ENEMY_TURN';
+    
+    // Handle curse end of turn effects
+    import('./eventManager.js').then(({ handleCursesEndOfTurn }) => {
+        handleCursesEndOfTurn();
+    });
+    
+    // Handle ethereal cards (like Clumsy curse)
+    const etherealCards = store.hand.filter(card => {
+        const cardData = getCardData(card);
+        return cardData && cardData.ethereal;
+    });
+    etherealCards.forEach(card => {
+        const index = store.hand.findIndex(c => c.uuid === card.uuid);
+        if (index > -1) {
+            store.hand.splice(index, 1);
+            store.exhaustPile.push(card);
+        }
+    });
+    
     store.discardPile.push(...store.hand);
     store.hand = [];
     updateStatuses(store.player, 'end');
@@ -362,7 +392,13 @@ function enemyTurn() {
  */
 function checkCombatOver() {
     const goldFromThisCheck = store.enemies.filter(e => e.hp <= 0).reduce((sum, e) => sum + (e.goldReward || 0), 0);
-    if (goldFromThisCheck > 0) store.player.gold += goldFromThisCheck;
+    if (goldFromThisCheck > 0) {
+        // Apply gold multiplier from blessings
+        import('./eventManager.js').then(({ applyGoldMultiplier }) => {
+            const finalGold = applyGoldMultiplier(goldFromThisCheck);
+            store.player.gold += finalGold;
+        });
+    }
     store.enemies = store.enemies.filter(e => e.hp > 0);
     if (store.player.hp <= 0) {
         store.gameState = 'GAME_OVER';
@@ -426,7 +462,12 @@ function updateStatuses(target, phase) {
  */
 export function canPlay(cardInstance) {
     const cardData = getCardData(cardInstance);
-    return cardData && store.player.energy >= cardData.cost && store.turnState === 'PLAYER_TURN';
+    if (!cardData) return false;
+    
+    // Kiểm tra curse cards
+    if (cardData.curse && cardData.unplayable) return false;
+    
+    return store.player.energy >= cardData.cost && store.turnState === 'PLAYER_TURN';
 }
 
 /**
@@ -469,7 +510,13 @@ export function drawCards(count) {
             store.drawPile = shuffleArray(store.discardPile);
             store.discardPile = [];
         }
-        store.hand.push(store.drawPile.pop());
+        const drawnCard = store.drawPile.pop();
+        store.hand.push(drawnCard);
+        
+        // Handle curse on draw effects
+        import('./eventManager.js').then(({ handleCurseOnDraw }) => {
+            handleCurseOnDraw(drawnCard);
+        });
     }
     soundManager.play('draw');
 }

@@ -614,3 +614,111 @@ body {
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
+
+/* Event & NPC Styles */
+.event-choice {
+    transition: all 0.3s ease;
+}
+
+.event-choice:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(147, 51, 234, 0.3);
+}
+
+.npc-trade {
+    transition: all 0.3s ease;
+}
+
+.npc-trade:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+}
+
+/* Curse Card Styles */
+.card.curse {
+    border-color: #7c2d12; /* red-900 */
+    background: linear-gradient(135deg, #450a0a, #7c2d12);
+}
+
+.card.curse .card-content {
+    background: linear-gradient(to top, rgba(124, 45, 18, 0.9) 30%, rgba(69, 10, 10, 0.6) 50%, rgba(0,0,0,0) 100%);
+}
+
+.card.curse:hover {
+    border-color: #dc2626; /* red-600 */
+    box-shadow: 0 0 20px rgba(220, 38, 38, 0.5);
+}
+
+/* Blessing Indicator */
+.blessing-indicator {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 20px;
+    height: 20px;
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    animation: blessing-glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes blessing-glow {
+    from {
+        box-shadow: 0 0 5px #3b82f6;
+    }
+    to {
+        box-shadow: 0 0 15px #60a5fa, 0 0 25px #3b82f6;
+    }
+}
+
+/* Event/NPC Modal Animations */
+.event-choice, .npc-trade {
+    animation: slide-in-up 0.3s ease-out;
+}
+
+@keyframes slide-in-up {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Special Effects for Curses */
+.curse-effect {
+    animation: curse-pulse 1s ease-in-out;
+}
+
+@keyframes curse-pulse {
+    0%, 100% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(0.7) hue-rotate(180deg);
+    }
+}
+
+/* Blessing Effect */
+.blessing-effect {
+    animation: blessing-shine 1s ease-out;
+}
+
+@keyframes blessing-shine {
+    0% {
+        filter: brightness(1);
+    }
+    50% {
+        filter: brightness(1.5) saturate(1.5);
+        transform: scale(1.05);
+    }
+    100% {
+        filter: brightness(1);
+        transform: scale(1);
+    }
+}

@@ -62,6 +62,14 @@ function getInitialState() {
             cardRemoval: { price: 75, used: false },
         },
 
+        // Event & NPC data
+        currentEvent: null,
+        currentNPC: null,
+        activeBlessings: [],
+        eventUpgradeCount: 0,
+        npcCardReward: null,
+        npcRelicReward: null,
+
         // Trạng thái giao diện
         ui: {
             pileViewer: { show: false, title: '', cards: [] },

@@ -133,8 +133,24 @@ export function startEncounter(node) {
             case 'REST': store.gameState = 'REST_SITE'; break;
             case 'SHOP': enterShop(); break;
             case 'MYSTERY':
-                if (Math.random() < 0.5) enterShop();
-                else store.gameState = 'REST_SITE';
+                const mysteryRoll = Math.random();
+                if (mysteryRoll < 0.4) {
+                    // 40% chance for event
+                    import('./eventManager.js').then(({ startRandomEvent }) => {
+                        startRandomEvent();
+                    });
+                } else if (mysteryRoll < 0.7) {
+                    // 30% chance for NPC
+                    import('./eventManager.js').then(({ startRandomNPCEncounter }) => {
+                        startRandomNPCEncounter();
+                    });
+                } else if (mysteryRoll < 0.85) {
+                    // 15% chance for shop
+                    enterShop();
+                } else {
+                    // 15% chance for rest
+                    store.gameState = 'REST_SITE';
+                }
                 break;
             case 'START': proceedToNextNode(); break;
             default:
