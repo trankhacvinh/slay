@@ -207,6 +207,18 @@ createApp({
                     store.relicReward = null;
                     actions.proceedToNextNode();
                 }
+            },
+            getCharacterName: () => {
+                if (!store.selectedCharacterId) return 'Chưa chọn';
+                return CHARACTER_DATA[store.selectedCharacterId]?.name || 'Không rõ';
+            },
+            getCharacterDescription: () => {
+                if (!store.selectedCharacterId) return '';
+                return CHARACTER_DATA[store.selectedCharacterId]?.description || '';
+            },
+            getCharacterIcon: () => {
+                if (!store.selectedCharacterId) return '❓';
+                return store.selectedCharacterId === 'IRONCLAD' ? '⚔️' : '🗡️';
             }
         };
 

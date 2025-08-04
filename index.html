@@ -19,510 +19,671 @@
         <div class="app-bg" :style="`background-image: url(${store.ui.selectedBackground})`">
 
             <!-- NEW: Character Select Screen -->
-        <div v-if="store.gameState === 'CHARACTER_SELECT'" class="character-select-container">
-            <h1 class="text-5xl font-black mb-4 text-white">Chọn nhân vật</h1>
-            <p class="text-lg text-gray-400 mb-8">Bắt đầu cuộc hành trình của bạn.</p>
-            <div class="character-select-grid">
-                <div v-for="char in characters" :key="char.id" 
-                     class="character-card"
-                     :class="{ 'selected': store.selectedCharacterId === char.id }"
-                     @click="store.selectedCharacterId = char.id">
-                    <h2 class="text-3xl font-bold mb-2" :class="{ 'text-green-300': store.selectedCharacterId === char.id }">{{ char.name }}</h2>
-                    <p class="text-gray-300 mb-4 h-20">{{ char.description }}</p>
-                    <div class="character-relic">
-                        <span class="text-2xl">{{ relics[char.relicId].icon }}</span>
-                        <div>
-                            <p class="font-bold">{{ relics[char.relicId].name }}</p>
-                            <p class="text-xs text-gray-400">{{ relics[char.relicId].description }}</p>
+            <div v-if="store.gameState === 'CHARACTER_SELECT'" class="character-select-container">
+                <h1 class="text-5xl font-black mb-4 text-white">Chọn nhân vật</h1>
+                <p class="text-lg text-gray-400 mb-8">Bắt đầu cuộc hành trình của bạn.</p>
+                <div class="character-select-grid">
+                    <div v-for="char in characters" :key="char.id" class="character-card"
+                        :class="{ 'selected': store.selectedCharacterId === char.id }"
+                        @click="store.selectedCharacterId = char.id">
+                        <h2 class="text-3xl font-bold mb-2"
+                            :class="{ 'text-green-300': store.selectedCharacterId === char.id }">{{ char.name }}</h2>
+                        <p class="text-gray-300 mb-4 h-20">{{ char.description }}</p>
+                        <div class="character-relic">
+                            <span class="text-2xl">{{ relics[char.relicId].icon }}</span>
+                            <div>
+                                <p class="font-bold">{{ relics[char.relicId].name }}</p>
+                                <p class="text-xs text-gray-400">{{ relics[char.relicId].description }}</p>
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
-            <button @click="actions.startGame()" 
-                    :disabled="!store.selectedCharacterId"
+                <button @click="actions.startGame()" :disabled="!store.selectedCharacterId"
                     class="btn-primary mt-8 px-10 py-4 bg-green-600 hover:bg-green-700 rounded-lg text-2xl font-bold disabled:bg-gray-500 disabled:cursor-not-allowed">
-                Bắt đầu
-            </button>
-        </div>
-
-        <template v-else>
-            <div>
-            <!-- Floating Damage/Heal Numbers (Managed by Vue) -->
-            <transition-group name="effect-number" tag="div">
-                <div v-for="num in store.ui.floatingNumbers" :key="num.id"
-                    :class="num.type === 'heal' ? 'heal-number' : 'damage-number'"
-                    :style="{ left: num.x + 'px', top: num.y + 'px' }">
-                    {{ num.type === 'heal' ? '+' : '' }}{{ num.amount }}
-                </div>
-            </transition-group>
-
-            <!-- Card Detail Modal -->
-            <div v-if="store.ui.cardDetailViewer.show" class="card-detail-modal" @click="actions.closeCardDetail()">
-                <div class="card rounded-lg flex flex-col justify-between"
-                    style="width: 350px; height: 500px; transform: none; cursor: default;" @click.stop>
-                    <div v-if="store.ui.cardDetailViewer.card" class="w-full h-full">
-                        <img :src="actions.getCardData(store.ui.cardDetailViewer.card).image" class="card-art"
-                            alt="Card Art">
-                        <div class="card-content">
-                            <div class="flex justify-between items-start">
-                                <span class="font-bold text-2xl"
-                                    :class="{'text-green-400': store.ui.cardDetailViewer.card.isUpgraded}">
-                                    {{ actions.getCardData(store.ui.cardDetailViewer.card).name }}{{
-                                    store.ui.cardDetailViewer.card.isUpgraded ? '+' : '' }}
-                                </span>
-                                <span
-                                    class="w-10 h-10 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xl border-2 border-blue-400">
-                                    {{ actions.getCardData(store.ui.cardDetailViewer.card).cost }}
-                                </span>
-                            </div>
-                            <div class="flex-grow flex items-center">
-                                <div class="text-lg text-center w-full px-2"
-                                    :class="{'text-green-300': store.ui.cardDetailViewer.card.isUpgraded}">
-                                    {{ actions.getCardData(store.ui.cardDetailViewer.card).description }}
-                                </div>
-                            </div>
-                            <div class="text-md text-center text-gray-400 font-semibold">{{
-                                actions.getCardData(store.ui.cardDetailViewer.card).type }}</div>
-                        </div>
-                    </div>
-                </div>
+                    Bắt đầu
+                </button>
             </div>
 
-            <!-- Settings Panel -->
-            <div v-if="store.ui.showSettings"
-                class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
-                <div class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-md w-full">
-                    <h2 class="text-2xl font-bold mb-4">Cài Đặt</h2>
-                    <div class="space-y-6">
-                        <div class="flex items-center justify-between">
-                            <span>Âm thanh</span>
-                            <button @click="actions.toggleSound()" class="px-4 py-2 rounded-lg"
-                                :class="store.ui.soundEnabled ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'">
-                                {{ store.ui.soundEnabled ? 'Bật' : 'Tắt' }}
-                            </button>
+            <template v-else>
+                <div>
+                    <!-- Floating Damage/Heal Numbers (Managed by Vue) -->
+                    <transition-group name="effect-number" tag="div">
+                        <div v-for="num in store.ui.floatingNumbers" :key="num.id"
+                            :class="num.type === 'heal' ? 'heal-number' : 'damage-number'"
+                            :style="{ left: num.x + 'px', top: num.y + 'px' }">
+                            {{ num.type === 'heal' ? '+' : '' }}{{ num.amount }}
                         </div>
-                        <div class="flex items-center justify-between">
-                            <span>Âm lượng</span>
-                            <input type="range" min="0" max="1" step="0.1" v-model="store.ui.soundVolume"
-                                @input="actions.updateVolume($event.target.value)" class="w-24">
-                        </div>
-                        <div>
-                            <span class="font-semibold mb-2 block">Hình nền</span>
-                            <div class="bg-picker">
-                                <div v-for="bg in store.ui.availableBackgrounds" :key="bg.name"
-                                    @click="actions.changeBackground(bg.url)" class="bg-picker-item"
-                                    :style="{ backgroundImage: `url(${bg.url})` }"
-                                    :class="{ 'active': store.ui.selectedBackground === bg.url }" :title="bg.name">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="text-center mt-6">
-                        <button @click="store.ui.showSettings = false"
-                            class="px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">Đóng</button>
-                    </div>
-                </div>
-            </div>
+                    </transition-group>
 
-            <!-- Pile Viewer Modal -->
-            <div v-if="store.ui.pileViewer.show"
-                class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
-                <div
-                    class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-4xl w-full max-h-[90vh]">
-                    <div class="flex justify-between items-center mb-4">
-                        <h2 class="text-2xl font-bold">{{ store.ui.pileViewer.title }}</h2>
-                        <button @click="actions.closePileViewer()" class="text-2xl hover:text-red-400">✕</button>
-                    </div>
-                    <div class="pile-viewer">
-                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
-                            <div v-for="card in store.ui.pileViewer.cards" :key="card.uuid"
-                                class="pile-card bg-slate-700 rounded-lg p-2 border border-slate-500">
-                                <div class="flex justify-between items-start mb-2">
-                                    <span class="font-bold text-sm" :class="{'text-green-400': card.isUpgraded}">
-                                        {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                    </span>
-                                    <span
-                                        class="w-5 h-5 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
-                                        {{ actions.getCardData(card).cost }}
-                                    </span>
-                                </div>
-                                <div class="text-xs text-center" :class="{'text-green-300': card.isUpgraded}">
-                                    {{ actions.getCardData(card).description }}
-                                </div>
-                                <div class="text-xs text-center text-gray-400 mt-1">{{ actions.getCardData(card).type }}
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- OVERLAYS: Card Reward, Rest Site, Game Over etc. -->
-            <div v-if="store.gameState !== 'COMBAT' && store.gameState !== 'MAP'"
-                class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-
-                <!-- Shop Screen -->
-                <div v-if="store.gameState === 'SHOP'"
-                    class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-yellow-800 shadow-2xl">
-                    <div class="flex justify-between items-center mb-6">
-                        <h2 class="text-4xl font-bold text-yellow-300">Cửa Hàng</h2>
-                        <div class="text-2xl font-bold text-yellow-400">💰 {{ store.player.gold }}</div>
-                    </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Cards for Sale -->
-                        <div>
-                            <h3 class="text-2xl font-semibold mb-4 border-b-2 border-gray-600 pb-2">Lá Bài</h3>
-                            <div class="space-y-3">
-                                <div v-for="(item, index) in store.shop.cards" :key="item.uuid"
-                                    @click="actions.buyCard(item, index)"
-                                    class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
-                                    :class="store.player.gold >= item.price && !item.sold ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
-                                    <div class="flex items-center">
-                                        <div class="w-5 h-5 mr-3" :class="item.card.isUpgraded ? 'text-green-400' : ''">
-                                            🃏</div>
-                                        <div>{{ actions.getCardData(item.card).name }}{{ item.card.isUpgraded ? '+' : ''
-                                            }}</div>
+                    <!-- Card Detail Modal -->
+                    <div v-if="store.ui.cardDetailViewer.show" class="card-detail-modal"
+                        @click="actions.closeCardDetail()">
+                        <div class="card rounded-lg flex flex-col justify-between"
+                            style="width: 350px; height: 500px; transform: none; cursor: default;" @click.stop>
+                            <div v-if="store.ui.cardDetailViewer.card" class="w-full h-full">
+                                <img :src="actions.getCardData(store.ui.cardDetailViewer.card).image" class="card-art"
+                                    alt="Card Art">
+                                <div class="card-content">
+                                    <div class="flex justify-between items-start">
+                                        <span class="font-bold text-2xl"
+                                            :class="{'text-green-400': store.ui.cardDetailViewer.card.isUpgraded}">
+                                            {{ actions.getCardData(store.ui.cardDetailViewer.card).name }}{{
+                                            store.ui.cardDetailViewer.card.isUpgraded ? '+' : '' }}
+                                        </span>
+                                        <span
+                                            class="w-10 h-10 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xl border-2 border-blue-400">
+                                            {{ actions.getCardData(store.ui.cardDetailViewer.card).cost }}
+                                        </span>
                                     </div>
-                                    <div class="font-bold text-yellow-500">💰 {{ item.price }}</div>
-                                </div>
-                            </div>
-                        </div>
-                        <!-- Relics & Services -->
-                        <div>
-                            <h3 class="text-2xl font-semibold mb-4 border-b-2 border-gray-600 pb-2">Vật Phẩm & Dịch Vụ
-                            </h3>
-                            <div class="space-y-3">
-                                <!-- Relic -->
-                                <div v-if="store.shop.relic" @click="actions.buyRelic()"
-                                    class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
-                                    :class="store.player.gold >= store.shop.relic.price && !store.shop.relic.sold ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
-                                    <div class="flex items-center">
-                                        <div class="text-xl mr-3">{{ store.shop.relic.data.icon }}</div>
-                                        <div>{{ store.shop.relic.data.name }}</div>
+                                    <div class="flex-grow flex items-center">
+                                        <div class="text-lg text-center w-full px-2"
+                                            :class="{'text-green-300': store.ui.cardDetailViewer.card.isUpgraded}">
+                                            {{ actions.getCardData(store.ui.cardDetailViewer.card).description }}
+                                        </div>
                                     </div>
-                                    <div class="font-bold text-yellow-500">💰 {{ store.shop.relic.price }}</div>
+                                    <div class="text-md text-center text-gray-400 font-semibold">{{
+                                        actions.getCardData(store.ui.cardDetailViewer.card).type }}</div>
                                 </div>
-                                <!-- Card Removal -->
-                                <div @click="actions.purchaseRemoveCardService()"
-                                    class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
-                                    :class="store.player.gold >= store.shop.cardRemoval.price && !store.shop.cardRemoval.used ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
-                                    <div class="flex items-center">
-                                        <div class="text-xl mr-3">🔥</div>
-                                        <div>Loại bỏ một lá bài</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Panel -->
+                    <div v-if="store.ui.showSettings"
+                        class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-md w-full">
+                            <h2 class="text-2xl font-bold mb-4">Cài Đặt</h2>
+                            <div class="space-y-6">
+                                <div class="flex items-center justify-between">
+                                    <span>Âm thanh</span>
+                                    <button @click="actions.toggleSound()" class="px-4 py-2 rounded-lg"
+                                        :class="store.ui.soundEnabled ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'">
+                                        {{ store.ui.soundEnabled ? 'Bật' : 'Tắt' }}
+                                    </button>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <span>Âm lượng</span>
+                                    <input type="range" min="0" max="1" step="0.1" v-model="store.ui.soundVolume"
+                                        @input="actions.updateVolume($event.target.value)" class="w-24">
+                                </div>
+                                <div>
+                                    <span class="font-semibold mb-2 block">Hình nền</span>
+                                    <div class="bg-picker">
+                                        <div v-for="bg in store.ui.availableBackgrounds" :key="bg.name"
+                                            @click="actions.changeBackground(bg.url)" class="bg-picker-item"
+                                            :style="{ backgroundImage: `url(${bg.url})` }"
+                                            :class="{ 'active': store.ui.selectedBackground === bg.url }"
+                                            :title="bg.name">
+                                        </div>
                                     </div>
-                                    <div class="font-bold text-yellow-500">💰 {{ store.shop.cardRemoval.price }}</div>
+                                </div>
+                            </div>
+                            <div class="text-center mt-6">
+                                <button @click="store.ui.showSettings = false"
+                                    class="px-6 py-2 bg-gray-600 hover:bg-gray-700 rounded-lg">Đóng</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pile Viewer Modal -->
+                    <div v-if="store.ui.pileViewer.show"
+                        class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div
+                            class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-4xl w-full max-h-[90vh]">
+                            <div class="flex justify-between items-center mb-4">
+                                <h2 class="text-2xl font-bold">{{ store.ui.pileViewer.title }}</h2>
+                                <button @click="actions.closePileViewer()"
+                                    class="text-2xl hover:text-red-400">✕</button>
+                            </div>
+                            <div class="pile-viewer">
+                                <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                                    <div v-for="card in store.ui.pileViewer.cards" :key="card.uuid"
+                                        class="pile-card bg-slate-700 rounded-lg p-2 border border-slate-500">
+                                        <div class="flex justify-between items-start mb-2">
+                                            <span class="font-bold text-sm"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-5 h-5 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="text-xs text-center" :class="{'text-green-300': card.isUpgraded}">
+                                            {{ actions.getCardData(card).description }}
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400 mt-1">{{
+                                            actions.getCardData(card).type }}
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    <div class="text-center mt-8">
-                        <button @click="actions.proceedToNextNode()"
-                            class="btn-primary px-8 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-lg font-bold">Rời
-                            đi</button>
-                    </div>
-                </div>
 
-                <!-- Card Removal Screen -->
-                <div v-if="store.gameState === 'REMOVE_CARD'" class="w-full h-full text-center p-8">
-                    <h2 class="text-3xl font-bold mb-6">Chọn một lá bài để loại bỏ (Không thể hoàn tác)</h2>
-                    <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
-                        <div v-for="card in store.deck" :key="card.uuid" @click="actions.removeCard(card.uuid)"
-                            class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg cursor-pointer hover:border-red-500 border-slate-500">
-                            <div class="flex justify-between items-start">
-                                <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">{{
-                                    actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}</span>
-                                <span
-                                    class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
-                                    actions.getCardData(card).cost }}</span>
+                    <!-- OVERLAYS: Card Reward, Rest Site, Game Over etc. -->
+                    <div v-if="store.gameState !== 'COMBAT' && store.gameState !== 'MAP'"
+                        class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+
+                        <!-- Shop Screen -->
+                        <div v-if="store.gameState === 'SHOP'"
+                            class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-yellow-800 shadow-2xl">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-4xl font-bold text-yellow-300">Cửa Hàng</h2>
+                                <div class="text-2xl font-bold text-yellow-400">💰 {{ store.player.gold }}</div>
                             </div>
-                            <div class="text-sm text-center my-auto" :class="{'text-green-300': card.isUpgraded}">{{
-                                actions.getCardData(card).description }}</div>
-                        </div>
-                    </div>
-                    <button @click="store.gameState = 'SHOP'"
-                        class="mt-6 px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg">Quay
-                        lại Cửa hàng</button>
-                </div>
-
-                <!-- Other overlays (Card Reward, Rest, Upgrade, Game Over...) -->
-                <div
-                    v-if="['CARD_REWARD', 'REST_SITE', 'UPGRADE_CARD', 'GAME_OVER', 'VICTORY', 'RELIC_REWARD'].includes(store.gameState)">
-
-                    <!-- Card Reward Screen -->
-                    <div v-if="store.gameState === 'CARD_REWARD'" class="text-center">
-                        <h2 class="text-3xl font-bold mb-6">Chọn một lá bài</h2>
-                        <div class="flex gap-6">
-                            <div v-for="card in store.cardRewardOptions" :key="card.id"
-                                @click="actions.selectCardReward(card)"
-                                class="card w-48 h-64 bg-slate-700 rounded-lg p-4 flex flex-col justify-between border-2 border-slate-500 shadow-lg cursor-pointer hover:border-yellow-400">
-                                <div class="flex justify-between items-start">
-                                    <span class="font-bold text-lg">{{ card.name }}</span>
-                                    <span
-                                        class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
-                                        card.cost }}</span>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Cards for Sale -->
+                                <div>
+                                    <h3 class="text-2xl font-semibold mb-4 border-b-2 border-gray-600 pb-2">Lá Bài</h3>
+                                    <div class="space-y-3">
+                                        <div v-for="(item, index) in store.shop.cards" :key="item.uuid"
+                                            @click="actions.buyCard(item, index)"
+                                            class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
+                                            :class="store.player.gold >= item.price && !item.sold ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
+                                            <div class="flex items-center">
+                                                <div class="w-5 h-5 mr-3"
+                                                    :class="item.card.isUpgraded ? 'text-green-400' : ''">
+                                                    🃏</div>
+                                                <div>{{ actions.getCardData(item.card).name }}{{ item.card.isUpgraded ?
+                                                    '+' : ''
+                                                    }}</div>
+                                            </div>
+                                            <div class="font-bold text-yellow-500">💰 {{ item.price }}</div>
+                                        </div>
+                                    </div>
                                 </div>
-                                <div class="text-sm text-center my-auto">{{ card.description }}</div>
-                                <div class="text-xs text-center text-gray-400">{{ card.type }}</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Relic Reward Screen -->
-                    <div v-if="store.gameState === 'RELIC_REWARD' && store.relicReward" class="text-center">
-                        <h2 class="text-3xl font-bold mb-6">Bạn nhận được một Di vật!</h2>
-                        <div @click="actions.selectRelicReward()"
-                            class="inline-block cursor-pointer hover:scale-105 transition-transform">
-                            <div
-                                class="w-24 h-24 bg-purple-900 rounded-lg flex items-center justify-center border-2 border-purple-500 text-5xl mb-4">
-                                {{ store.relicReward.icon }}
-                            </div>
-                            <h3 class="text-xl font-bold text-yellow-300">{{ store.relicReward.name }}</h3>
-                            <p class="max-w-xs text-gray-300">{{ store.relicReward.description }}</p>
-                        </div>
-                    </div>
-
-                    <!-- Rest Site Screen -->
-                    <div v-if="store.gameState === 'REST_SITE'" class="text-center">
-                        <h2 class="text-3xl font-bold mb-6">Bạn nghỉ chân bên đống lửa trại...</h2>
-                        <div class="flex gap-8">
-                            <button @click="actions.restOption('HEAL')"
-                                class="btn-primary px-8 py-4 bg-green-600 hover:bg-green-700 rounded-lg text-lg font-bold">Nghỉ
-                                ngơi
-                                (Hồi 30% HP)</button>
-                            <button @click="actions.restOption('SMITH')"
-                                class="btn-primary px-8 py-4 bg-orange-600 hover:bg-orange-700 rounded-lg text-lg font-bold">Rèn
-                                (Nâng cấp 1 lá bài)</button>
-                        </div>
-                    </div>
-
-                    <!-- Upgrade Card Screen -->
-                    <div v-if="store.gameState === 'UPGRADE_CARD'" class="w-full h-full text-center p-8">
-                        <h2 class="text-3xl font-bold mb-6">Chọn một lá bài để nâng cấp</h2>
-                        <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
-                            <div v-for="(card, index) in store.deck" :key="card.uuid"
-                                @click="actions.upgradeCard(card.uuid)"
-                                class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg"
-                                :class="[card.isUpgraded ? 'border-yellow-400 cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-green-400 border-slate-500']">
-                                <div class="flex justify-between items-start">
-                                    <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">{{
-                                        actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}</span>
-                                    <span
-                                        class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
-                                        actions.getCardData(card).cost }}</span>
-                                </div>
-                                <div class="text-sm text-center my-auto" :class="{'text-green-300': card.isUpgraded}">{{
-                                    actions.getCardData(card).description }}</div>
-                                <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+                                <!-- Relics & Services -->
+                                <div>
+                                    <h3 class="text-2xl font-semibold mb-4 border-b-2 border-gray-600 pb-2">Vật Phẩm &
+                                        Dịch Vụ
+                                    </h3>
+                                    <div class="space-y-3">
+                                        <!-- Relic -->
+                                        <div v-if="store.shop.relic" @click="actions.buyRelic()"
+                                            class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
+                                            :class="store.player.gold >= store.shop.relic.price && !store.shop.relic.sold ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
+                                            <div class="flex items-center">
+                                                <div class="text-xl mr-3">{{ store.shop.relic.data.icon }}</div>
+                                                <div>{{ store.shop.relic.data.name }}</div>
+                                            </div>
+                                            <div class="font-bold text-yellow-500">💰 {{ store.shop.relic.price }}</div>
+                                        </div>
+                                        <!-- Card Removal -->
+                                        <div @click="actions.purchaseRemoveCardService()"
+                                            class="shop-item flex items-center justify-between p-3 rounded-lg border border-gray-600"
+                                            :class="store.player.gold >= store.shop.cardRemoval.price && !store.shop.cardRemoval.used ? 'cursor-pointer' : 'opacity-50 cursor-not-allowed'">
+                                            <div class="flex items-center">
+                                                <div class="text-xl mr-3">🔥</div>
+                                                <div>Loại bỏ một lá bài</div>
+                                            </div>
+                                            <div class="font-bold text-yellow-500">💰 {{ store.shop.cardRemoval.price }}
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
+                            <div class="text-center mt-8">
+                                <button @click="actions.proceedToNextNode()"
+                                    class="btn-primary px-8 py-3 bg-red-600 hover:bg-red-700 rounded-lg text-lg font-bold">Rời
+                                    đi</button>
+                            </div>
                         </div>
-                        <button @click="actions.finishResting()"
-                            class="mt-6 px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg">Quay lại</button>
+
+                        <!-- Card Removal Screen -->
+                        <div v-if="store.gameState === 'REMOVE_CARD'" class="w-full h-full text-center p-8">
+                            <h2 class="text-3xl font-bold mb-6">Chọn một lá bài để loại bỏ (Không thể hoàn tác)</h2>
+                            <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
+                                <div v-for="card in store.deck" :key="card.uuid" @click="actions.removeCard(card.uuid)"
+                                    class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg cursor-pointer hover:border-red-500 border-slate-500">
+                                    <div class="flex justify-between items-start">
+                                        <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">{{
+                                            actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}</span>
+                                        <span
+                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
+                                            actions.getCardData(card).cost }}</span>
+                                    </div>
+                                    <div class="text-sm text-center my-auto"
+                                        :class="{'text-green-300': card.isUpgraded}">{{
+                                        actions.getCardData(card).description }}</div>
+                                </div>
+                            </div>
+                            <button @click="store.gameState = 'SHOP'"
+                                class="mt-6 px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg">Quay
+                                lại Cửa hàng</button>
+                        </div>
+
+                        <!-- Other overlays (Card Reward, Rest, Upgrade, Game Over...) -->
+                        <div
+                            v-if="['CARD_REWARD', 'REST_SITE', 'UPGRADE_CARD', 'GAME_OVER', 'VICTORY', 'RELIC_REWARD'].includes(store.gameState)">
+
+                            <!-- Card Reward Screen -->
+                            <div v-if="store.gameState === 'CARD_REWARD'" class="text-center">
+                                <h2 class="text-3xl font-bold mb-6">Chọn một lá bài</h2>
+                                <div class="flex gap-6">
+                                    <div v-for="card in store.cardRewardOptions" :key="card.id"
+                                        @click="actions.selectCardReward(card)"
+                                        class="card w-48 h-64 bg-slate-700 rounded-lg p-4 flex flex-col justify-between border-2 border-slate-500 shadow-lg cursor-pointer hover:border-yellow-400">
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-lg">{{ card.name }}</span>
+                                            <span
+                                                class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
+                                                card.cost }}</span>
+                                        </div>
+                                        <div class="text-sm text-center my-auto">{{ card.description }}</div>
+                                        <div class="text-xs text-center text-gray-400">{{ card.type }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Relic Reward Screen -->
+                            <div v-if="store.gameState === 'RELIC_REWARD' && store.relicReward" class="text-center">
+                                <h2 class="text-3xl font-bold mb-6">Bạn nhận được một Di vật!</h2>
+                                <div @click="actions.selectRelicReward()"
+                                    class="inline-block cursor-pointer hover:scale-105 transition-transform">
+                                    <div
+                                        class="w-24 h-24 bg-purple-900 rounded-lg flex items-center justify-center border-2 border-purple-500 text-5xl mb-4">
+                                        {{ store.relicReward.icon }}
+                                    </div>
+                                    <h3 class="text-xl font-bold text-yellow-300">{{ store.relicReward.name }}</h3>
+                                    <p class="max-w-xs text-gray-300">{{ store.relicReward.description }}</p>
+                                </div>
+                            </div>
+
+                            <!-- Rest Site Screen -->
+                            <div v-if="store.gameState === 'REST_SITE'" class="text-center">
+                                <h2 class="text-3xl font-bold mb-6">Bạn nghỉ chân bên đống lửa trại...</h2>
+                                <div class="flex gap-8">
+                                    <button @click="actions.restOption('HEAL')"
+                                        class="btn-primary px-8 py-4 bg-green-600 hover:bg-green-700 rounded-lg text-lg font-bold">Nghỉ
+                                        ngơi
+                                        (Hồi 30% HP)</button>
+                                    <button @click="actions.restOption('SMITH')"
+                                        class="btn-primary px-8 py-4 bg-orange-600 hover:bg-orange-700 rounded-lg text-lg font-bold">Rèn
+                                        (Nâng cấp 1 lá bài)</button>
+                                </div>
+                            </div>
+
+                            <!-- Upgrade Card Screen -->
+                            <div v-if="store.gameState === 'UPGRADE_CARD'" class="w-full h-full text-center p-8">
+                                <h2 class="text-3xl font-bold mb-6">Chọn một lá bài để nâng cấp</h2>
+                                <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
+                                    <div v-for="(card, index) in store.deck" :key="card.uuid"
+                                        @click="actions.upgradeCard(card.uuid)"
+                                        class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg"
+                                        :class="[card.isUpgraded ? 'border-yellow-400 cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-green-400 border-slate-500']">
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-lg"
+                                                :class="{'text-green-400': card.isUpgraded}">{{
+                                                actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}</span>
+                                            <span
+                                                class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
+                                                actions.getCardData(card).cost }}</span>
+                                        </div>
+                                        <div class="text-sm text-center my-auto"
+                                            :class="{'text-green-300': card.isUpgraded}">{{
+                                            actions.getCardData(card).description }}</div>
+                                        <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type
+                                            }}
+                                        </div>
+                                    </div>
+                                </div>
+                                <button @click="actions.finishResting()"
+                                    class="mt-6 px-6 py-3 bg-gray-600 hover:bg-gray-700 rounded-lg">Quay lại</button>
+                            </div>
+
+                            <!-- Game Over Screen -->
+                            <div v-if="store.gameState === 'GAME_OVER'" class="text-center">
+                                <h2 class="defeat-text text-5xl font-bold mb-4 text-red-500">GAME OVER</h2>
+                                <button @click="actions.resetGame()"
+                                    class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
+                                    Lại</button>
+                            </div>
+
+                            <!-- Victory Screen -->
+                            <div v-if="store.gameState === 'VICTORY'" class="text-center">
+                                <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>
+                                <p class="mb-6">Bạn đã vượt qua mọi thử thách!</p>
+                                <button @click="actions.resetGame()"
+                                    class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
+                                    Lại</button>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Game Over Screen -->
-                    <div v-if="store.gameState === 'GAME_OVER'" class="text-center">
-                        <h2 class="defeat-text text-5xl font-bold mb-4 text-red-500">GAME OVER</h2>
-                        <button @click="actions.resetGame()"
-                            class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
-                            Lại</button>
+                    <!-- Settings Button -->
+                    <button @click="store.ui.showSettings = true"
+                        class="absolute top-4 left-4 w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center z-40">
+                        ⚙️
+                    </button>
+
+                    <!-- Player Info Panel -->
+                    <div class="absolute top-4 right-4 z-40">
+                        <div
+                            class="player-info-panel bg-gray-800 bg-opacity-90 rounded-lg p-3 border border-gray-600 min-w-[200px]">
+                            <!-- Character Info -->
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <div
+                                        class="character-avatar w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-lg">
+                                        {{ actions.getCharacterIcon() }}
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-bold text-white">{{ actions.getCharacterName() }}</div>
+                                        <div class="text-xs text-gray-400">{{ store.player.hp }}/{{ store.player.maxHp
+                                            }} HP</div>
+                                    </div>
+                                </div>
+                                <button @click="store.ui.showPlayerDetail = true"
+                                    class="player-info-button w-6 h-6 bg-blue-600 hover:bg-blue-500 rounded-full flex items-center justify-center text-xs font-bold text-white transition-all">
+                                    ℹ️
+                                </button>
+                            </div>
+
+                            <!-- Quick Stats -->
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-yellow-400">💰</span>
+                                    <span class="text-white">{{ store.player.gold }}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-purple-400">🎴</span>
+                                    <span class="text-white">{{ store.deck.length }}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-orange-400">🏺</span>
+                                    <span class="text-white">{{ store.relics.length }}</span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
 
-                    <!-- Victory Screen -->
-                    <div v-if="store.gameState === 'VICTORY'" class="text-center">
-                        <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>
-                        <p class="mb-6">Bạn đã vượt qua mọi thử thách!</p>
-                        <button @click="actions.resetGame()"
-                            class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
-                            Lại</button>
+                    <!-- Player Detail Modal -->
+                    <div v-if="store.ui.showPlayerDetail"
+                        class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div
+                            class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-3xl font-bold text-white">Thông Tin Nhân Vật</h2>
+                                <button @click="store.ui.showPlayerDetail = false"
+                                    class="text-2xl hover:text-red-400 text-gray-400">✕</button>
+                            </div>
+
+                            <!-- Character Overview -->
+                            <div class="character-overview mb-6 p-4 bg-gray-700 rounded-lg">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <div
+                                        class="character-avatar-large w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-3xl">
+                                        {{ actions.getCharacterIcon() }}
+                                    </div>
+                                    <div>
+                                        <h3 class="text-2xl font-bold text-white">{{ actions.getCharacterName() }}</h3>
+                                        <p class="text-gray-300">{{ actions.getCharacterDescription() }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Stats Grid -->
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="stat-item">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-red-500 text-xl">❤️</span>
+                                            <span class="font-bold text-white">Máu</span>
+                                        </div>
+                                        <div class="text-lg">{{ store.player.hp }} / {{ store.player.maxHp }}</div>
+                                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                                            <div class="bg-red-500 h-2 rounded-full transition-all"
+                                                :style="{ width: (store.player.hp / store.player.maxHp * 100) + '%' }">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="stat-item">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-yellow-400 text-xl">💰</span>
+                                            <span class="font-bold text-white">Vàng</span>
+                                        </div>
+                                        <div class="text-lg">{{ store.player.gold }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Relics Section -->
+                            <div class="relics-section mb-6">
+                                <h3 class="text-xl font-bold mb-3 text-orange-400">🏺 Di Vật ({{ store.relics.length }})
+                                </h3>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div v-for="relic in store.relics" :key="relic.id"
+                                        class="relic-item bg-gray-700 rounded-lg p-3 text-center hover:bg-gray-600 transition-all">
+                                        <div class="text-2xl mb-1">{{ relic.icon }}</div>
+                                        <div class="text-sm font-bold text-yellow-300">{{ relic.name }}</div>
+                                        <div class="text-xs text-gray-300 mt-1">{{ relic.description }}</div>
+                                    </div>
+                                </div>
+                                <div v-if="store.relics.length === 0" class="text-gray-400 text-center py-4">
+                                    Chưa có di vật nào
+                                </div>
+                            </div>
+
+                            <!-- Deck Section -->
+                            <div class="deck-section">
+                                <h3 class="text-xl font-bold mb-3 text-purple-400">🎴 Bộ Bài ({{ store.deck.length }})
+                                </h3>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto">
+                                    <div v-for="card in store.deck" :key="card.uuid"
+                                        class="deck-card bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition-all cursor-pointer"
+                                        @click="actions.showCardDetail(card)">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="font-bold text-sm"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-5 h-5 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="text-xs text-center" :class="{'text-green-300': card.isUpgraded}">
+                                            {{ actions.getCardData(card).description }}
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400 mt-1">
+                                            {{ actions.getCardData(card).type }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                </div>
-            </div>
 
-            <!-- Settings Button -->
-            <button @click="store.ui.showSettings = true"
-                class="absolute top-4 left-4 w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center z-40">
-                ⚙️
-            </button>
+                    <!-- Main Game Area -->
+                    <div v-if="store.gameState === 'MAP'"
+                        class="w-full h-full flex flex-col items-center justify-center">
+                        <div
+                            class="absolute top-4 right-4 text-2xl font-bold text-yellow-400 bg-gray-800 px-4 py-2 rounded-lg">
+                            💰 {{ store.player.gold }}
+                        </div>
+                        <h1 class="text-4xl font-bold mb-4">Hành Trình</h1>
+                        <div class="w-full max-w-5xl h-full max-h-[85vh] border border-gray-700 rounded-lg bg-gray-800/50 overflow-auto map-container"
+                            ref="mapContainer">
+                            <div class="flex flex-col items-center p-2">
+                                <svg :width="mapConfig.width" :height="mapConfig.height"
+                                    :viewBox="`0 0 ${mapConfig.width} ${mapConfig.height}`" class="map-svg"
+                                    preserveAspectRatio="xMidYMid meet">
+                                    <!-- Draw connection lines -->
+                                    <g>
+                                        <line v-for="line in mapLines" :key="line.key" :x1="line.x1" :y1="line.y1"
+                                            :x2="line.x2" :y2="line.y2" class="map-line"
+                                            :stroke="line.cleared ? '#f59e0b' : line.reachable ? '#3b82f6' : '#4b5563'"
+                                            :stroke-width="line.cleared ? '6' : line.reachable ? '4' : '2'"
+                                            :stroke-dasharray="line.reachable && !line.cleared ? '5,5' : 'none'" />
+                                    </g>
 
-            <!-- Main Game Area -->
-            <div v-if="store.gameState === 'MAP'" class="w-full h-full flex flex-col items-center justify-center">
-                <div class="absolute top-4 right-4 text-2xl font-bold text-yellow-400 bg-gray-800 px-4 py-2 rounded-lg">
-                    💰 {{ store.player.gold }}
-                </div>
-                <h1 class="text-4xl font-bold mb-4">Hành Trình</h1>
-                <div class="w-full max-w-5xl h-full max-h-[85vh] border border-gray-700 rounded-lg bg-gray-800/50 overflow-auto map-container"
-                    ref="mapContainer">
-                    <div class="flex flex-col items-center p-2">
-                        <svg :width="mapConfig.width" :height="mapConfig.height"
-                            :viewBox="`0 0 ${mapConfig.width} ${mapConfig.height}`" class="map-svg"
-                            preserveAspectRatio="xMidYMid meet">
-                            <!-- Draw connection lines -->
-                            <g>
-                                <line v-for="line in mapLines" :key="line.key" :x1="line.x1" :y1="line.y1" :x2="line.x2"
-                                    :y2="line.y2" class="map-line"
-                                    :stroke="line.cleared ? '#f59e0b' : line.reachable ? '#3b82f6' : '#4b5563'"
-                                    :stroke-width="line.cleared ? '6' : line.reachable ? '4' : '2'"
-                                    :stroke-dasharray="line.reachable && !line.cleared ? '5,5' : 'none'" />
-                            </g>
+                                    <!-- Draw floor indicators -->
+                                    <g v-for="(floor, floorIndex) in store.map" :key="`floor-${floorIndex}`">
+                                        <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator"
+                                            text-anchor="start">
+                                            Tầng {{ floorIndex + 1 }}
+                                        </text>
+                                    </g>
 
-                            <!-- Draw floor indicators -->
-                            <g v-for="(floor, floorIndex) in store.map" :key="`floor-${floorIndex}`">
-                                <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator" text-anchor="start">
-                                    Tầng {{ floorIndex + 1 }}
-                                </text>
-                            </g>
-
-                            <!-- Draw nodes -->
-                            <g v-for="(floor, floorIndex) in store.map" :key="floorIndex">
-                                <g v-for="node in floor" :key="node.id" @click="actions.startEncounter(node)"
-                                    class="map-node" :class="{
+                                    <!-- Draw nodes -->
+                                    <g v-for="(floor, floorIndex) in store.map" :key="floorIndex">
+                                        <g v-for="node in floor" :key="node.id" @click="actions.startEncounter(node)"
+                                            class="map-node" :class="{
                                    'cleared': actions.isNodeCleared(node),
                                    'current': actions.isCurrentNode(node),
                                    'reachable': actions.isNodeReachable(node),
                                    'locked': !actions.isNodeCleared(node) && !actions.isCurrentNode(node) && !actions.isNodeReachable(node)
                                }">
-                                    <circle class="map-node-circle" :cx="node.x" :cy="node.y" :r="mapConfig.nodeRadius"
-                                        stroke-width="3" />
-                                    <text :x="node.x" :y="node.y" font-size="24" text-anchor="middle" dy=".3em"
-                                        fill="white">
-                                        {{ actions.getNodeIcon(node.type) }}
-                                    </text>
-                                </g>
-                            </g>
-                        </svg>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Targeting Cursor -->
-            <div v-if="store.targeting.active" class="targeting-cursor"
-                :style="{ left: store.targeting.x + 'px', top: store.targeting.y + 'px' }"></div>
-
-            <!-- Combat UI -->
-            <div v-if="store.gameState === 'COMBAT'" class="combat-container"
-                @mousemove="actions.updateTargetingCursor">
-
-                <!-- Enemy Area -->
-                <div class="enemy-area">
-                    <div v-for="enemy in store.enemies" :key="enemy.uuid" class="enemy-display"
-                        :class="{'targeted': store.targeting.active}" @click="actions.targetEnemy(enemy)"
-                        :ref="`enemy-${enemy.uuid}`">
-
-                        <img :src="enemy.image" class="enemy-art" :alt="enemy.name">
-
-                        <div class="hp-bar-container">
-                            <div class="hp-bar" :style="{ width: (enemy.hp / enemy.maxHp * 100) + '%' }"></div>
-                            <div class="hp-bar-text">{{ enemy.hp }} / {{ enemy.maxHp }}</div>
-                        </div>
-
-                        <div v-if="enemy.block > 0" class="mt-1 text-lg text-blue-300 font-bold block-gain">🛡️ {{
-                            enemy.block }}</div>
-
-                        <div class="flex justify-center gap-2 mt-1 h-8">
-                            <div v-for="status in enemy.statuses" :key="status.id"
-                                class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
-                                :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
-                                :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
-                                {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{ status.amount > 1 ?
-                                status.amount : '' }}
+                                            <circle class="map-node-circle" :cx="node.x" :cy="node.y"
+                                                :r="mapConfig.nodeRadius" stroke-width="3" />
+                                            <text :x="node.x" :y="node.y" font-size="24" text-anchor="middle" dy=".3em"
+                                                fill="white">
+                                                {{ actions.getNodeIcon(node.type) }}
+                                            </text>
+                                        </g>
+                                    </g>
+                                </svg>
                             </div>
-                        </div>
-
-                        <div
-                            class="mt-2 p-2 bg-black bg-opacity-60 rounded-lg text-amber-300 text-md min-h-[40px] flex items-center justify-center border border-gray-600">
-                            {{ actions.getEnemyIntentText(enemy) }}
                         </div>
                     </div>
-                </div>
 
-                <!-- Player Area -->
-                <div class="player-area">
-                    <div class="player-dashboard">
-                        <div class="player-stats">
-                            <!-- HP -->
-                            <div class="flex items-center gap-2">
-                                <span class="text-red-500 text-2xl font-black">❤️</span>
-                                <span class="text-xl font-bold">{{ store.player.hp }} / {{ store.player.maxHp }}</span>
-                            </div>
-                            <!-- Block -->
-                            <div v-if="store.player.block > 0" class="flex items-center gap-2 block-gain">
-                                <span class="text-blue-400 text-2xl font-black">🛡️</span>
-                                <span class="text-xl font-bold text-blue-300">{{ store.player.block }}</span>
-                            </div>
-                            <!-- Energy -->
-                            <div class="flex items-center gap-2 energy-orb">
-                                <span class="text-yellow-400 text-2xl font-black">⚡</span>
-                                <span class="text-xl font-bold">{{ store.player.energy }} / {{ store.player.maxEnergy
-                                    }}</span>
-                            </div>
-                            <!-- Statuses -->
-                            <div class="flex gap-2">
-                                <div v-for="status in store.player.statuses" :key="status.id"
-                                    class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
-                                    :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
-                                    :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
-                                    {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{ status.amount > 1 ?
-                                    status.amount : '' }}
+                    <!-- Targeting Cursor -->
+                    <div v-if="store.targeting.active" class="targeting-cursor"
+                        :style="{ left: store.targeting.x + 'px', top: store.targeting.y + 'px' }"></div>
+
+                    <!-- Combat UI -->
+                    <div v-if="store.gameState === 'COMBAT'" class="combat-container"
+                        @mousemove="actions.updateTargetingCursor">
+
+                        <!-- Enemy Area -->
+                        <div class="enemy-area">
+                            <div v-for="enemy in store.enemies" :key="enemy.uuid" class="enemy-display"
+                                :class="{'targeted': store.targeting.active}" @click="actions.targetEnemy(enemy)"
+                                :ref="`enemy-${enemy.uuid}`">
+
+                                <img :src="enemy.image" class="enemy-art" :alt="enemy.name">
+
+                                <div class="hp-bar-container">
+                                    <div class="hp-bar" :style="{ width: (enemy.hp / enemy.maxHp * 100) + '%' }"></div>
+                                    <div class="hp-bar-text">{{ enemy.hp }} / {{ enemy.maxHp }}</div>
                                 </div>
-                            </div>
-                        </div>
 
-                        <div class="player-piles">
-                            <!-- Piles -->
-                            <button @click="actions.viewPile('draw')"
-                                class="text-center hover:scale-110 transition-transform">
-                                <div class="text-sm text-gray-300">Rút</div>
-                                <div class="text-lg font-bold">{{ store.drawPile.length }}</div>
-                            </button>
-                            <button @click="actions.viewPile('discard')"
-                                class="text-center hover:scale-110 transition-transform">
-                                <div class="text-sm text-gray-300">Bỏ</div>
-                                <div class="text-lg font-bold">{{ store.discardPile.length }}</div>
-                            </button>
-                            <!-- End Turn Button -->
-                            <button @click="actions.endPlayerTurn()"
-                                class="btn-primary px-8 py-4 bg-red-700 hover:bg-red-600 rounded-lg text-xl font-bold border-2 border-red-500 shadow-lg"
-                                :disabled="store.turnState !== 'PLAYER_TURN'">
-                                Kết thúc lượt
-                            </button>
-                        </div>
-                    </div>
+                                <div v-if="enemy.block > 0" class="mt-1 text-lg text-blue-300 font-bold block-gain">🛡️
+                                    {{
+                                    enemy.block }}</div>
 
-                    <div class="hand-container">
-                        <div v-for="(card, index) in store.hand" :key="card.uuid" @click="actions.playCard(card, index)"
-                            class="card rounded-lg shadow-lg cursor-pointer"
-                            :class="actions.canPlay(card) ? 'can-play' : 'cannot-play'" :ref="`card-${card.uuid}`"
-                            :style="actions.getCardStyle(index, store.hand.length)">
-
-                            <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
-
-                            <div class="card-content">
-                                <button @click.stop="actions.showCardDetail(card)" class="card-info-button">i</button>
-                                <div class="flex justify-between items-start">
-                                    <span class="font-bold text-sm ml-6" :class="{'text-green-400': card.isUpgraded}">
-                                        {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                    </span>
-                                    <span
-                                        class="w-6 h-6 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xs border-2 border-blue-400">
-                                        {{ actions.getCardData(card).cost }}
-                                    </span>
-                                </div>
-                                <div class="flex-grow flex items-center justify-center">
-                                    <div class="text-xs text-center px-1" :class="{'text-green-300': card.isUpgraded}">
-                                        {{ actions.getCardData(card).description }}
+                                <div class="flex justify-center gap-2 mt-1 h-8">
+                                    <div v-for="status in enemy.statuses" :key="status.id"
+                                        class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
+                                        :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
+                                        :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
+                                        {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{ status.amount >
+                                        1 ?
+                                        status.amount : '' }}
                                     </div>
                                 </div>
-                                <div class="text-xs text-center text-gray-400 font-semibold">{{
-                                    actions.getCardData(card).type }}</div>
+
+                                <div
+                                    class="mt-2 p-2 bg-black bg-opacity-60 rounded-lg text-amber-300 text-md min-h-[40px] flex items-center justify-center border border-gray-600">
+                                    {{ actions.getEnemyIntentText(enemy) }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Player Area -->
+                        <div class="player-area">
+                            <div class="player-dashboard">
+                                <div class="player-stats">
+                                    <!-- HP -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-red-500 text-2xl font-black">❤️</span>
+                                        <span class="text-xl font-bold">{{ store.player.hp }} / {{ store.player.maxHp
+                                            }}</span>
+                                    </div>
+                                    <!-- Block -->
+                                    <div v-if="store.player.block > 0" class="flex items-center gap-2 block-gain">
+                                        <span class="text-blue-400 text-2xl font-black">🛡️</span>
+                                        <span class="text-xl font-bold text-blue-300">{{ store.player.block }}</span>
+                                    </div>
+                                    <!-- Energy -->
+                                    <div class="flex items-center gap-2 energy-orb">
+                                        <span class="text-yellow-400 text-2xl font-black">⚡</span>
+                                        <span class="text-xl font-bold">{{ store.player.energy }} / {{
+                                            store.player.maxEnergy
+                                            }}</span>
+                                    </div>
+                                    <!-- Statuses -->
+                                    <div class="flex gap-2">
+                                        <div v-for="status in store.player.statuses" :key="status.id"
+                                            class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
+                                            :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
+                                            :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
+                                            {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{
+                                            status.amount > 1 ?
+                                            status.amount : '' }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="player-piles">
+                                    <!-- Piles -->
+                                    <button @click="actions.viewPile('draw')"
+                                        class="text-center hover:scale-110 transition-transform">
+                                        <div class="text-sm text-gray-300">Rút</div>
+                                        <div class="text-lg font-bold">{{ store.drawPile.length }}</div>
+                                    </button>
+                                    <button @click="actions.viewPile('discard')"
+                                        class="text-center hover:scale-110 transition-transform">
+                                        <div class="text-sm text-gray-300">Bỏ</div>
+                                        <div class="text-lg font-bold">{{ store.discardPile.length }}</div>
+                                    </button>
+                                    <!-- End Turn Button -->
+                                    <button @click="actions.endPlayerTurn()"
+                                        class="btn-primary px-8 py-4 bg-red-700 hover:bg-red-600 rounded-lg text-xl font-bold border-2 border-red-500 shadow-lg"
+                                        :disabled="store.turnState !== 'PLAYER_TURN'">
+                                        Kết thúc lượt
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="hand-container">
+                                <div v-for="(card, index) in store.hand" :key="card.uuid"
+                                    @click="actions.playCard(card, index)"
+                                    class="card rounded-lg shadow-lg cursor-pointer"
+                                    :class="actions.canPlay(card) ? 'can-play' : 'cannot-play'"
+                                    :ref="`card-${card.uuid}`" :style="actions.getCardStyle(index, store.hand.length)">
+
+                                    <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
+
+                                    <div class="card-content">
+                                        <button @click.stop="actions.showCardDetail(card)"
+                                            class="card-info-button">i</button>
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-sm ml-6"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-6 h-6 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xs border-2 border-blue-400">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="flex-grow flex items-center justify-center">
+                                            <div class="text-xs text-center px-1"
+                                                :class="{'text-green-300': card.isUpgraded}">
+                                                {{ actions.getCardData(card).description }}
+                                            </div>
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400 font-semibold">{{
+                                            actions.getCardData(card).type }}</div>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </div>
         </div>
-        </div>
-    </template>
+        </template>
 
     </div>
 

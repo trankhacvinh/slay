@@ -75,7 +75,8 @@ function getInitialState() {
                 { name: 'Khu rừng', url: './images/backgrounds/bg2.png' },
                 { name: 'Lò rèn', url: './images/backgrounds/bg3.png' },
             ],
-            cardDetailViewer: { show: false, card: null }
+            cardDetailViewer: { show: false, card: null },
+            showPlayerDetail: false
         },
     };
 }
