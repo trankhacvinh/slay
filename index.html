@@ -254,7 +254,8 @@
                         </div>
 
                         <!-- Event Screen -->
-                        <div v-if="store.gameState === 'EVENT'" class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-purple-600 shadow-2xl">
+                        <div v-if="store.gameState === 'EVENT'"
+                            class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-purple-600 shadow-2xl">
                             <div class="text-center mb-6">
                                 <div class="text-6xl mb-4">{{ store.currentEvent.image }}</div>
                                 <h2 class="text-3xl font-bold text-purple-300 mb-2">{{ store.currentEvent.name }}</h2>
@@ -267,9 +268,10 @@
                                     <h3 class="text-xl font-bold text-white mb-2">{{ choice.text }}</h3>
                                     <p class="text-gray-300">{{ choice.description }}</p>
                                     <div v-if="choice.requirements" class="mt-2 text-sm text-yellow-400">
-                                        Yêu cầu: 
+                                        Yêu cầu:
                                         <span v-for="req in choice.requirements" :key="req.type">
-                                            {{ req.type === 'GOLD' ? req.amount + ' vàng' : req.amount + ' ' + req.type }}
+                                            {{ req.type === 'GOLD' ? req.amount + ' vàng' : req.amount + ' ' + req.type
+                                            }}
                                         </span>
                                     </div>
                                 </div>
@@ -277,7 +279,8 @@
                         </div>
 
                         <!-- NPC Encounter Screen -->
-                        <div v-if="store.gameState === 'NPC_ENCOUNTER'" class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-blue-600 shadow-2xl">
+                        <div v-if="store.gameState === 'NPC_ENCOUNTER'"
+                            class="w-full max-w-4xl bg-gray-800 rounded-2xl p-6 border-2 border-blue-600 shadow-2xl">
                             <div class="text-center mb-6">
                                 <div class="text-6xl mb-4">{{ store.currentNPC.image }}</div>
                                 <h2 class="text-3xl font-bold text-blue-300 mb-2">{{ store.currentNPC.name }}</h2>
@@ -292,11 +295,15 @@
                                         <div>
                                             <h3 class="text-xl font-bold text-white">{{ trade.offer }}</h3>
                                             <p class="text-gray-300 text-sm">
-                                                Chi phí: 
-                                                <span v-if="trade.cost.type === 'GOLD'">{{ trade.cost.amount }} vàng</span>
-                                                <span v-else-if="trade.cost.type === 'MAX_HP'">{{ trade.cost.amount }} HP tối đa</span>
-                                                <span v-else-if="trade.cost.type === 'ACCEPT_CURSE'">Nhận 1 lá Curse</span>
-                                                <span v-else-if="trade.cost.type === 'REMOVE_CARD'">Loại bỏ 1 lá bài</span>
+                                                Chi phí:
+                                                <span v-if="trade.cost.type === 'GOLD'">{{ trade.cost.amount }}
+                                                    vàng</span>
+                                                <span v-else-if="trade.cost.type === 'MAX_HP'">{{ trade.cost.amount }}
+                                                    HP tối đa</span>
+                                                <span v-else-if="trade.cost.type === 'ACCEPT_CURSE'">Nhận 1 lá
+                                                    Curse</span>
+                                                <span v-else-if="trade.cost.type === 'REMOVE_CARD'">Loại bỏ 1 lá
+                                                    bài</span>
                                                 <span v-else>{{ trade.cost.type }}</span>
                                             </p>
                                         </div>
@@ -312,7 +319,8 @@
 
                         <!-- Event Upgrade Cards Screen -->
                         <div v-if="store.gameState === 'EVENT_UPGRADE_CARDS'" class="w-full h-full text-center p-8">
-                            <h2 class="text-3xl font-bold mb-6">Chọn {{ store.eventUpgradeCount }} lá bài để nâng cấp</h2>
+                            <h2 class="text-3xl font-bold mb-6">Chọn {{ store.eventUpgradeCount }} lá bài để nâng cấp
+                            </h2>
                             <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
                                 <div v-for="(card, index) in store.deck" :key="card.uuid"
                                     @click="actions.eventUpgradeCard(card.uuid)"
@@ -322,14 +330,17 @@
                                         <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">
                                             {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
                                         </span>
-                                        <span class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
+                                        <span
+                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
                                             {{ actions.getCardData(card).cost }}
                                         </span>
                                     </div>
-                                    <div class="text-sm text-center my-auto" :class="{'text-green-300': card.isUpgraded}">
+                                    <div class="text-sm text-center my-auto"
+                                        :class="{'text-green-300': card.isUpgraded}">
                                         {{ actions.getCardData(card).description }}
                                     </div>
-                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}</div>
+                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -340,12 +351,15 @@
                             <div @click="actions.selectNPCCardReward()"
                                 class="card w-48 h-64 bg-slate-700 rounded-lg p-4 flex flex-col justify-between border-2 border-yellow-400 shadow-lg cursor-pointer hover:border-yellow-300 mx-auto">
                                 <div class="flex justify-between items-start">
-                                    <span class="font-bold text-lg text-yellow-300">{{ store.npcCardReward.name }}</span>
-                                    <span class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
+                                    <span class="font-bold text-lg text-yellow-300">{{ store.npcCardReward.name
+                                        }}</span>
+                                    <span
+                                        class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
                                         {{ store.npcCardReward.cost }}
                                     </span>
                                 </div>
-                                <div class="text-sm text-center my-auto text-yellow-200">{{ store.npcCardReward.description }}</div>
+                                <div class="text-sm text-center my-auto text-yellow-200">{{
+                                    store.npcCardReward.description }}</div>
                                 <div class="text-xs text-center text-gray-400">{{ store.npcCardReward.type }}</div>
                             </div>
                         </div>
@@ -355,7 +369,8 @@
                             <h2 class="text-3xl font-bold mb-6">Bạn nhận được di vật hiếm!</h2>
                             <div @click="actions.selectNPCRelicReward()"
                                 class="inline-block cursor-pointer hover:scale-105 transition-transform">
-                                <div class="w-24 h-24 bg-purple-900 rounded-lg flex items-center justify-center border-2 border-purple-500 text-5xl mb-4">
+                                <div
+                                    class="w-24 h-24 bg-purple-900 rounded-lg flex items-center justify-center border-2 border-purple-500 text-5xl mb-4">
                                     {{ store.npcRelicReward.icon }}
                                 </div>
                                 <h3 class="text-xl font-bold text-yellow-300">{{ store.npcRelicReward.name }}</h3>
@@ -367,17 +382,20 @@
                         <div v-if="store.gameState === 'NPC_REMOVE_CARD'" class="w-full h-full text-center p-8">
                             <h2 class="text-3xl font-bold mb-6">Chọn một lá bài để loại bỏ</h2>
                             <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
-                                <div v-for="card in store.deck" :key="card.uuid" @click="actions.npcRemoveCard(card.uuid)"
+                                <div v-for="card in store.deck" :key="card.uuid"
+                                    @click="actions.npcRemoveCard(card.uuid)"
                                     class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg cursor-pointer hover:border-red-500 border-slate-500">
                                     <div class="flex justify-between items-start">
                                         <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">
                                             {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
                                         </span>
-                                        <span class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
+                                        <span
+                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
                                             {{ actions.getCardData(card).cost }}
                                         </span>
                                     </div>
-                                    <div class="text-sm text-center my-auto" :class="{'text-green-300': card.isUpgraded}">
+                                    <div class="text-sm text-center my-auto"
+                                        :class="{'text-green-300': card.isUpgraded}">
                                         {{ actions.getCardData(card).description }}
                                     </div>
                                 </div>
@@ -398,14 +416,17 @@
                                         <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">
                                             {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
                                         </span>
-                                        <span class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
+                                        <span
+                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
                                             {{ actions.getCardData(card).cost }}
                                         </span>
                                     </div>
-                                    <div class="text-sm text-center my-auto" :class="{'text-green-300': card.isUpgraded}">
+                                    <div class="text-sm text-center my-auto"
+                                        :class="{'text-green-300': card.isUpgraded}">
                                         {{ actions.getCardData(card).description }}
                                     </div>
-                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}</div>
+                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+                                    </div>
                                 </div>
                             </div>
                             <button @click="actions.endNPCEncounter()"
@@ -553,7 +574,8 @@
                                     <span class="text-orange-400">🏺</span>
                                     <span class="text-white">{{ store.relics.length }}</span>
                                 </div>
-                                <div v-if="store.activeBlessings && store.activeBlessings.length > 0" class="flex items-center gap-1">
+                                <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
+                                    class="flex items-center gap-1">
                                     <span class="text-blue-400">✨</span>
                                     <span class="text-white">{{ store.activeBlessings.length }}</span>
                                 </div>
@@ -611,15 +633,18 @@
                             </div>
 
                             <!-- Active Blessings Section -->
-                            <div v-if="store.activeBlessings && store.activeBlessings.length > 0" class="blessings-section mb-6">
-                                <h3 class="text-xl font-bold mb-3 text-blue-400">✨ Phước Lành ({{ store.activeBlessings.length }})</h3>
+                            <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
+                                class="blessings-section mb-6">
+                                <h3 class="text-xl font-bold mb-3 text-blue-400">✨ Phước Lành ({{
+                                    store.activeBlessings.length }})</h3>
                                 <div class="grid grid-cols-2 gap-3">
                                     <div v-for="blessing in store.activeBlessings" :key="blessing.id"
                                         class="blessing-item bg-blue-900 rounded-lg p-3 text-center border border-blue-500">
                                         <div class="text-2xl mb-1">{{ blessing.icon }}</div>
                                         <div class="text-sm font-bold text-blue-300">{{ blessing.name }}</div>
                                         <div class="text-xs text-blue-200 mt-1">{{ blessing.description }}</div>
-                                        <div class="text-xs text-yellow-400 mt-1">Còn {{ blessing.remainingDuration }} trận</div>
+                                        <div class="text-xs text-yellow-400 mt-1">Còn {{ blessing.remainingDuration }}
+                                            trận</div>
                                     </div>
                                 </div>
                             </div>
@@ -826,12 +851,11 @@
                             <div class="hand-container">
                                 <div v-for="(card, index) in store.hand" :key="card.uuid"
                                     @click="actions.playCard(card, index)"
-                                    class="card rounded-lg shadow-lg cursor-pointer"
-                                    :class="[
+                                    class="card rounded-lg shadow-lg cursor-pointer" :class="[
                                         actions.canPlay(card) ? 'can-play' : 'cannot-play',
                                         actions.getCardData(card)?.curse ? 'curse' : ''
-                                    ]"
-                                    :ref="`card-${card.uuid}`" :style="actions.getCardStyle(index, store.hand.length)">
+                                    ]" :ref="`card-${card.uuid}`"
+                                    :style="actions.getCardStyle(index, store.hand.length)">
 
                                     <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
 
@@ -862,13 +886,12 @@
                         </div>
                     </div>
                 </div>
+            </template>
+
         </div>
-        </template>
 
-    </div>
-
-    <!-- Load Game Logic -->
-    <script src="js/app.js" type="module"></script>
+        <!-- Load Game Logic -->
+        <script src="js/app.js" type="module"></script>
 </body>
 
 </html>
