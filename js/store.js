@@ -69,6 +69,7 @@ function getInitialState() {
         eventUpgradeCount: 0,
         npcCardReward: null,
         npcRelicReward: null,
+        scryAmount: 0,
 
         // Trạng thái giao diện
         ui: {

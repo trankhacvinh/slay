@@ -8,6 +8,7 @@ import { store } from '../store.js';
 import { CARD_DATA, ENEMY_DATA, RELIC_DATA } from '../gameData.js';
 import { getRandomInt, shuffleArray } from './utility.js';
 import { soundManager } from './soundManager.js';
+import { handleCursesEndOfTurn, handleCurseOnDraw, applyBlessingsOnCombatStart, applyGoldMultiplier, addCurseToDecK } from './eventManager.js';
 
 // --- Các hàm hỗ trợ nội bộ ---
 
@@ -70,9 +71,7 @@ function applyEffect(effect, primaryTarget, cardData) {
             break;
             
         case 'ADD_CURSE_TO_DECK':
-            import('./eventManager.js').then(({ addCurseToDecK }) => {
-                addCurseToDecK(effect.curseId);
-            });
+            addCurseToDecK(effect.curseId);
             break;
         
         case 'GAIN_ENERGY':
@@ -292,9 +291,7 @@ export function setupCombat(enemyId) {
     if (store.relics.some(r => r.id === 'ANCHOR')) store.player.block += 10;
     
     // Apply blessing effects
-    import('./eventManager.js').then(({ applyBlessingsOnCombatStart }) => {
-        applyBlessingsOnCombatStart();
-    });
+    applyBlessingsOnCombatStart();
 
     startPlayerTurn();
 }
@@ -335,9 +332,7 @@ export function endPlayerTurn() {
     store.turnState = 'ENEMY_TURN';
     
     // Handle curse end of turn effects
-    import('./eventManager.js').then(({ handleCursesEndOfTurn }) => {
-        handleCursesEndOfTurn();
-    });
+    handleCursesEndOfTurn();
     
     // Handle ethereal cards (like Clumsy curse)
     const etherealCards = store.hand.filter(card => {
@@ -394,10 +389,8 @@ function checkCombatOver() {
     const goldFromThisCheck = store.enemies.filter(e => e.hp <= 0).reduce((sum, e) => sum + (e.goldReward || 0), 0);
     if (goldFromThisCheck > 0) {
         // Apply gold multiplier from blessings
-        import('./eventManager.js').then(({ applyGoldMultiplier }) => {
-            const finalGold = applyGoldMultiplier(goldFromThisCheck);
-            store.player.gold += finalGold;
-        });
+        const finalGold = applyGoldMultiplier(goldFromThisCheck);
+        store.player.gold += finalGold;
     }
     store.enemies = store.enemies.filter(e => e.hp > 0);
     if (store.player.hp <= 0) {
@@ -514,9 +507,7 @@ export function drawCards(count) {
         store.hand.push(drawnCard);
         
         // Handle curse on draw effects
-        import('./eventManager.js').then(({ handleCurseOnDraw }) => {
-            handleCurseOnDraw(drawnCard);
-        });
+        handleCurseOnDraw(drawnCard);
     }
     soundManager.play('draw');
 }

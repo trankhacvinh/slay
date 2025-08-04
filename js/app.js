@@ -270,6 +270,100 @@ createApp({
                     soundManager.play('button');
                     eventManager.endNPCEncounter();
                 }
+            },
+            getCardData: (card) => {
+                // Helper function to get card data including special cards
+                return CARD_DATA[card.id] || eventManager.SPECIAL_CARD_DATA[card.id] || eventManager.CURSE_DATA[card.id] || card;
+            },
+            canMakeEventChoice: (choice) => {
+                if (!choice.requirements) return true;
+                return choice.requirements.every(req => {
+                    switch (req.type) {
+                        case 'GOLD':
+                            return store.player.gold >= req.amount;
+                        case 'HP':
+                            return store.player.hp >= req.amount;
+                        case 'MAX_HP':
+                            return store.player.maxHp > req.amount;
+                        default:
+                            return true;
+                    }
+                });
+            },
+            // Debug function to test blessing system
+            testAddBlessing: () => {
+                console.log('Adding test blessing...');
+                if (!store.activeBlessings) store.activeBlessings = [];
+                store.activeBlessings.push({
+                    id: 'DIVINE_PROTECTION',
+                    name: 'Phước Lành Thần Thánh',
+                    icon: '🛡️',
+                    description: 'Trong 3 trận tiếp theo, bắt đầu với 15 Giáp.',
+                    duration: 3,
+                    remainingDuration: 3,
+                    effect: { type: 'START_COMBAT_BLOCK', amount: 15 }
+                });
+                console.log('Active blessings:', store.activeBlessings);
+                persistence.saveGame();
+            },
+            // Debug function to test curse system
+            testAddCurse: () => {
+                console.log('Adding test curse...');
+                const curseCard = {
+                    id: 'WRITHING',
+                    name: 'Writhing',
+                    cost: -1,
+                    type: 'Curse',
+                    target: 'SELF',
+                    image: './images/cards/curse_writhing.png',
+                    description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.',
+                    effects: [],
+                    curse: true,
+                    unplayable: true,
+                    uuid: crypto.randomUUID(),
+                    isUpgraded: false,
+                    endOfTurnEffect: { type: 'LOSE_HP', amount: 1 }
+                };
+                store.deck.push(curseCard);
+                console.log('Deck with curse:', store.deck.filter(c => c.curse));
+                persistence.saveGame();
+            },
+            // Quick test function for events
+            quickTestEvent: () => {
+                console.log('Starting test event...');
+                eventManager.startEvent('CURSED_TOME');
+            },
+            // Quick test function for NPC
+            quickTestNPC: () => {
+                console.log('Starting test NPC...');
+                eventManager.startNPCEncounter('MYSTERIOUS_MERCHANT');
+            },
+            // Test curse effects
+            testCurseEffects: () => {
+                console.log('Testing curse effects...');
+                // Add WRITHING curse to hand for testing
+                const writhing = {
+                    id: 'WRITHING',
+                    name: 'Writhing',
+                    cost: -1,
+                    type: 'Curse',
+                    target: 'SELF',
+                    image: './images/cards/curse_writhing.png',
+                    description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.',
+                    effects: [],
+                    curse: true,
+                    unplayable: true,
+                    uuid: crypto.randomUUID(),
+                    isUpgraded: false,
+                    endOfTurnEffect: { type: 'LOSE_HP', amount: 1 }
+                };
+                store.hand.push(writhing);
+                console.log('Added WRITHING to hand. Current hand:', store.hand);
+                console.log('Current HP:', store.player.hp);
+                
+                // Manually trigger end of turn curse effects
+                eventManager.handleCursesEndOfTurn();
+                console.log('HP after curse effect:', store.player.hp);
             }
         };
 

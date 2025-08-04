@@ -39,7 +39,7 @@ export const CHARACTER_DATA = {
 // --- CARD DEFINITIONS ---
 export const CARD_DATA = {
     // General Cards
-    'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 666 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
+    'STRIKE': { id: 'STRIKE', name: 'Strike', cost: 1, type: 'Attack', target: 'SINGLE', image: './images/cards/strike.png', description: 'Gây 6 sát thương.', effects: [{ type: 'DAMAGE', value: 6 }], upgraded: { description: 'Gây 9 sát thương.', effects: [{ type: 'DAMAGE', value: 9 }] } },
     'DEFEND': { id: 'DEFEND', name: 'Defend', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/defend.png', description: 'Nhận 5 giáp.', effects: [{ type: 'BLOCK', value: 5 }], upgraded: { description: 'Nhận 8 giáp.', effects: [{ type: 'BLOCK', value: 8 }] } },
     
     // Ironclad Cards
@@ -66,11 +66,15 @@ export const CARD_DATA = {
     
     // Special Event Cards
     'DARK_RITUAL': { id: 'DARK_RITUAL', name: 'Dark Ritual', cost: 2, type: 'Skill', target: 'SELF', image: './images/cards/dark_ritual.png', description: 'Nhận 3 Strength. Thêm 1 lá Curse vào deck.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 3 }, { type: 'ADD_CURSE_TO_DECK', curseId: 'WRITHING' }], upgraded: { description: 'Nhận 4 Strength. Thêm 1 lá Curse vào deck.', effects: [{ type: 'APPLY_STATUS_SELF', status: 'STRENGTH', value: 4 }, { type: 'ADD_CURSE_TO_DECK', curseId: 'WRITHING' }] } },
+    'BLOOD_PACT': { id: 'BLOOD_PACT', name: 'Blood Pact', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/dark_ritual.png', description: 'Mất 5 HP. Rút 3 lá bài. Nhận 2 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 5 }, { type: 'DRAW', value: 3 }, { type: 'GAIN_ENERGY', value: 2 }], upgraded: { description: 'Mất 4 HP. Rút 4 lá bài. Nhận 2 Năng lượng.', effects: [{ type: 'LOSE_HP', value: 4 }, { type: 'DRAW', value: 4 }, { type: 'GAIN_ENERGY', value: 2 }] } },
+    'DIVINE_FAVOR': { id: 'DIVINE_FAVOR', name: 'Divine Favor', cost: 1, type: 'Skill', target: 'SELF', image: './images/cards/adrenaline.png', description: 'Hồi 8 HP. Nhận 1 Dexterity.', effects: [{ type: 'HEAL', value: 8 }, { type: 'APPLY_STATUS_SELF', status: 'DEXTERITY', value: 1 }], upgraded: { description: 'Hồi 12 HP. Nhận 2 Dexterity.', effects: [{ type: 'HEAL', value: 12 }, { type: 'APPLY_STATUS_SELF', status: 'DEXTERITY', value: 2 }] } },
     
     // Curse Cards
     'WRITHING': { id: 'WRITHING', name: 'Writhing', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_writhing.png', description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.', effects: [], curse: true, unplayable: true, endOfTurnEffect: { type: 'LOSE_HP', amount: 1 } },
     'CLUMSY': { id: 'CLUMSY', name: 'Clumsy', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_clumsy.png', description: 'Không thể chơi. Ethereal.', effects: [], curse: true, unplayable: true, ethereal: true },
     'PAIN': { id: 'PAIN', name: 'Pain', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_pain.png', description: 'Không thể chơi. Khi rút lá này, mất 1 HP.', effects: [], curse: true, unplayable: true, onDraw: { type: 'LOSE_HP', amount: 1 } },
+    'DOUBT': { id: 'DOUBT', name: 'Doubt', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_pain.png', description: 'Không thể chơi. Khi ở trong tay, tất cả lá bài khác tốn thêm 1 năng lượng.', effects: [], curse: true, unplayable: true, handEffect: { type: 'INCREASE_COST', amount: 1 } },
+    'REGRET': { id: 'REGRET', name: 'Regret', cost: -1, type: 'Curse', target: 'SELF', image: './images/cards/curse_clumsy.png', description: 'Không thể chơi. Khi bắt đầu lượt, mất 1 HP cho mỗi lá bài không phải Attack trong tay.', effects: [], curse: true, unplayable: true, startOfTurnEffect: { type: 'LOSE_HP_PER_NON_ATTACK' } },
 };
 
 // --- ENEMY DEFINITIONS ---

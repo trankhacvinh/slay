@@ -37,9 +37,106 @@ export const EVENT_DATA = {
                 ]
             },
             {
+                id: 'DESECRATE',
+                text: 'Phá hoại bức tượng',
+                description: 'Nhận vàng nhưng bị nguyền rủa',
+                effects: [
+                    { type: 'GAIN_GOLD', amount: 75 },
+                    { type: 'GAIN_CURSE', curseId: 'REGRET' }
+                ]
+            },
+            {
                 id: 'LEAVE',
                 text: 'Rời khỏi đây',
                 description: 'Không có gì xảy ra',
+                effects: []
+            }
+        ]
+    },
+    'WANDERING_MERCHANT': {
+        id: 'WANDERING_MERCHANT',
+        name: 'Thương Gia Lang Thang',
+        description: 'Một thương gia kỳ lạ xuất hiện trước mặt bạn với những món hàng hiếm.',
+        image: '🧙‍♂️',
+        choices: [
+            {
+                id: 'BUY_CARD',
+                text: 'Mua lá bài hiếm (80 vàng)',
+                description: 'Chi phí: 80 vàng. Nhận 1 lá bài hiếm',
+                requirements: [{ type: 'GOLD', amount: 80 }],
+                effects: [
+                    { type: 'LOSE_GOLD', amount: 80 },
+                    { type: 'GAIN_RARE_CARD' }
+                ]
+            },
+            {
+                id: 'TRADE_HP',
+                text: 'Đổi máu lấy vàng',
+                description: 'Mất 15 HP tối đa. Nhận 120 vàng',
+                requirements: [{ type: 'MAX_HP', amount: 15 }],
+                effects: [
+                    { type: 'LOSE_MAX_HP', amount: 15 },
+                    { type: 'GAIN_GOLD', amount: 120 }
+                ]
+            },
+            {
+                id: 'CURSE_DEAL',
+                text: 'Thỏa thuận ma quái',
+                description: 'Nhận lá bài mạnh nhưng bị nguyền rủa',
+                effects: [
+                    { type: 'GAIN_CARD', cardId: 'BLOOD_PACT' },
+                    { type: 'GAIN_CURSE', curseId: 'DOUBT' }
+                ]
+            },
+            {
+                id: 'DECLINE',
+                text: 'Từ chối giao dịch',
+                description: 'Không mua gì cả',
+                effects: []
+            }
+        ]
+    },
+    'CRYSTAL_CAVE': {
+        id: 'CRYSTAL_CAVE',
+        name: 'Hang Động Pha Lê',
+        description: 'Bạn phát hiện một hang động đầy pha lê phát sáng. Năng lượng ma thuật tỏa ra từ chúng.',
+        image: '💎',
+        choices: [
+            {
+                id: 'ABSORB_ENERGY',
+                text: 'Hấp thụ năng lượng',
+                description: 'Nhận phước lành mạnh mẽ nhưng có nguy cơ',
+                effects: [
+                    {
+                        type: 'RANDOM_OUTCOME',
+                        outcomes: [
+                            { chance: 0.7, effects: [{ type: 'GAIN_BLESSING', blessingId: 'ARCANE_POWER' }] },
+                            { chance: 0.3, effects: [{ type: 'LOSE_HP', amount: 10 }, { type: 'GAIN_CURSE', curseId: 'WRITHING' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'MINE_CRYSTALS',
+                text: 'Khai thác pha lê',
+                description: 'Nhận nhiều vàng',
+                effects: [
+                    { type: 'GAIN_GOLD', amount: 95 }
+                ]
+            },
+            {
+                id: 'MEDITATE',
+                text: 'Thiền định trong hang',
+                description: 'Hồi phục và thanh tẩy tâm hồn',
+                effects: [
+                    { type: 'HEAL', amount: 25 },
+                    { type: 'REMOVE_RANDOM_CURSE' }
+                ]
+            },
+            {
+                id: 'LEAVE_CAVE',
+                text: 'Rời khỏi hang động',
+                description: 'An toàn nhưng không có gì',
                 effects: []
             }
         ]
@@ -103,6 +200,123 @@ export const EVENT_DATA = {
             {
                 id: 'LEAVE_FORGE',
                 text: 'Rời đi',
+                description: 'Không làm gì cả',
+                effects: []
+            }
+        ]
+    },
+    'GOLDEN_IDOL': {
+        id: 'GOLDEN_IDOL',
+        name: 'Tượng Vàng Cổ Đại',
+        description: 'Một tượng vàng nhỏ tỏa sáng kỳ lạ. Bạn có thể cảm nhận được sức mạnh từ nó.',
+        image: '🏺',
+        choices: [
+            {
+                id: 'TAKE_IDOL',
+                text: 'Lấy tượng vàng',
+                description: 'Nhận nhiều vàng nhưng có thể bị nguyền rủa',
+                effects: [
+                    { type: 'GAIN_GOLD', amount: 150 },
+                    {
+                        type: 'RANDOM_OUTCOME',
+                        outcomes: [
+                            { chance: 0.6, effects: [] },
+                            { chance: 0.4, effects: [{ type: 'GAIN_CURSE', curseId: 'REGRET' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'WORSHIP_IDOL',
+                text: 'Thờ cúng tượng vàng',
+                description: 'Dâng vàng để nhận phước lành',
+                requirements: [{ type: 'GOLD', amount: 50 }],
+                effects: [
+                    { type: 'LOSE_GOLD', amount: 50 },
+                    { type: 'GAIN_BLESSING', blessingId: 'MERCHANT_FAVOR' }
+                ]
+            },
+            {
+                id: 'IGNORE_IDOL',
+                text: 'Bỏ qua tượng vàng',
+                description: 'An toàn nhưng không có gì',
+                effects: []
+            }
+        ]
+    },
+    'MYSTERIOUS_POTION': {
+        id: 'MYSTERIOUS_POTION',
+        name: 'Lọ Thuốc Bí Ẩn',
+        description: 'Một lọ thuốc màu tím kỳ lạ. Bạn không biết nó sẽ có tác dụng gì.',
+        image: '🧪',
+        choices: [
+            {
+                id: 'DRINK_POTION',
+                text: 'Uống thuốc',
+                description: 'Hiệu ứng ngẫu nhiên - có thể tốt hoặc xấu',
+                effects: [
+                    {
+                        type: 'RANDOM_OUTCOME',
+                        outcomes: [
+                            { chance: 0.3, effects: [{ type: 'HEAL', amount: 30 }, { type: 'GAIN_BLESSING', blessingId: 'HEALING_AURA' }] },
+                            { chance: 0.3, effects: [{ type: 'GAIN_CARD', cardId: 'DIVINE_FAVOR' }] },
+                            { chance: 0.2, effects: [{ type: 'LOSE_HP', amount: 8 }, { type: 'GAIN_CURSE', curseId: 'PAIN' }] },
+                            { chance: 0.2, effects: [{ type: 'LOSE_MAX_HP', amount: 5 }, { type: 'GAIN_BLESSING', blessingId: 'IRON_WILL' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'ANALYZE_POTION',
+                text: 'Phân tích thuốc (30 vàng)',
+                description: 'Chi phí: 30 vàng. Biết được hiệu ứng trước khi quyết định',
+                requirements: [{ type: 'GOLD', amount: 30 }],
+                effects: [
+                    { type: 'LOSE_GOLD', amount: 30 },
+                    { type: 'HEAL', amount: 15 }
+                ]
+            },
+            {
+                id: 'LEAVE_POTION',
+                text: 'Để lại lọ thuốc',
+                description: 'Không muốn mạo hiểm',
+                effects: []
+            }
+        ]
+    },
+    'DEAD_ADVENTURER': {
+        id: 'DEAD_ADVENTURER',
+        name: 'Nhà Thám Hiểm Đã Chết',
+        description: 'Bạn tìm thấy xác của một nhà thám hiểm khác. Anh ta có vẻ đã chết không lâu.',
+        image: '💀',
+        choices: [
+            {
+                id: 'SEARCH_BODY',
+                text: 'Khám xét thi thể',
+                description: 'Tìm kiếm đồ đạc có giá trị',
+                effects: [
+                    {
+                        type: 'RANDOM_OUTCOME',
+                        outcomes: [
+                            { chance: 0.4, effects: [{ type: 'GAIN_GOLD', amount: 60 }] },
+                            { chance: 0.3, effects: [{ type: 'GAIN_RARE_CARD' }] },
+                            { chance: 0.2, effects: [{ type: 'GAIN_GOLD', amount: 30 }, { type: 'GAIN_CURSE', curseId: 'REGRET' }] },
+                            { chance: 0.1, effects: [{ type: 'GAIN_CURSE', curseId: 'WRITHING' }] }
+                        ]
+                    }
+                ]
+            },
+            {
+                id: 'BURY_BODY',
+                text: 'Chôn cất thi thể',
+                description: 'Thể hiện lòng tôn kính',
+                effects: [
+                    { type: 'GAIN_BLESSING', blessingId: 'DIVINE_PROTECTION' }
+                ]
+            },
+            {
+                id: 'LEAVE_ALONE',
+                text: 'Để yên thi thể',
                 description: 'Không làm gì cả',
                 effects: []
             }
@@ -184,6 +398,38 @@ export const BLESSING_DATA = {
         description: 'Trong 5 trận tiếp theo, nhận thêm 50% vàng.',
         duration: 5,
         effect: { type: 'GOLD_MULTIPLIER', multiplier: 1.5 }
+    },
+    'ARCANE_POWER': {
+        id: 'ARCANE_POWER',
+        name: 'Sức Mạnh Huyền Thuật',
+        icon: '🔮',
+        description: 'Trong 3 trận tiếp theo, bắt đầu với 1 năng lượng thêm.',
+        duration: 3,
+        effect: { type: 'START_COMBAT_ENERGY', amount: 1 }
+    },
+    'LUCKY_CHARM': {
+        id: 'LUCKY_CHARM',
+        name: 'Bùa May Mắn',
+        icon: '🍀',
+        description: 'Trong 4 trận tiếp theo, rút thêm 1 lá bài mỗi lượt.',
+        duration: 4,
+        effect: { type: 'START_TURN_DRAW', amount: 1 }
+    },
+    'HEALING_AURA': {
+        id: 'HEALING_AURA',
+        name: 'Hào Quang Hồi Phục',
+        icon: '💚',
+        description: 'Sau mỗi trận đấu, hồi 5 HP.',
+        duration: 6,
+        effect: { type: 'POST_COMBAT_HEAL', amount: 5 }
+    },
+    'IRON_WILL': {
+        id: 'IRON_WILL',
+        name: 'Ý Chí Sắt Đá',
+        icon: '🗿',
+        description: 'Miễn nhiễm với tất cả lá Curse trong 3 trận tiếp theo.',
+        duration: 3,
+        effect: { type: 'CURSE_IMMUNITY' }
     }
 };
 
@@ -212,6 +458,39 @@ export const NPC_DATA = {
                 offer: '100 vàng',
                 cost: { type: 'MAX_HP', amount: 10 },
                 reward: { type: 'GOLD', amount: 100 }
+            },
+            {
+                id: 'BLESSING_TRADE',
+                offer: 'Phước lành mạnh mẽ',
+                cost: { type: 'GOLD', amount: 150 },
+                reward: { type: 'BLESSING', blessingId: 'ARCANE_POWER' }
+            }
+        ]
+    },
+    'FORTUNE_TELLER': {
+        id: 'FORTUNE_TELLER',
+        name: 'Thầy Bói',
+        description: 'Một thầy bói già có thể nhìn thấy tương lai.',
+        image: '🔮',
+        dialogue: 'Tôi thấy nhiều con đường trước mặt bạn... Hãy để tôi giúp bạn chọn lựa.',
+        trades: [
+            {
+                id: 'FUTURE_SIGHT',
+                offer: 'Nhìn thấy 3 lá bài tiếp theo',
+                cost: { type: 'GOLD', amount: 30 },
+                reward: { type: 'SCRY', amount: 3 }
+            },
+            {
+                id: 'CURSE_REMOVAL',
+                offer: 'Loại bỏ lời nguyền',
+                cost: { type: 'GOLD', amount: 50 },
+                reward: { type: 'REMOVE_CURSE' }
+            },
+            {
+                id: 'FATE_CHANGE',
+                offer: 'Thay đổi số phận',
+                cost: { type: 'ACCEPT_CURSE', curseId: 'DOUBT' },
+                reward: { type: 'BLESSING', blessingId: 'LUCKY_CHARM' }
             }
         ]
     },
@@ -254,6 +533,60 @@ export const NPC_DATA = {
                 offer: 'Trừ tà (Loại bỏ Curse)',
                 cost: { type: 'GOLD', amount: 60 },
                 reward: { type: 'REMOVE_CURSE' }
+            }
+        ]
+    },
+    'ANCIENT_LIBRARIAN': {
+        id: 'ANCIENT_LIBRARIAN',
+        name: 'Thủ Thư Cổ Đại',
+        description: 'Một thủ thư già giữ gìn kiến thức cổ xưa.',
+        image: '📚',
+        dialogue: 'Tri thức là sức mạnh... Nhưng nó đi kèm với cái giá.',
+        trades: [
+            {
+                id: 'KNOWLEDGE_TRADE',
+                offer: 'Nâng cấp tất cả lá Strike',
+                cost: { type: 'GOLD', amount: 100 },
+                reward: { type: 'UPGRADE_ALL_STRIKES' }
+            },
+            {
+                id: 'FORBIDDEN_KNOWLEDGE',
+                offer: 'Lá bài cấm',
+                cost: { type: 'MAX_HP', amount: 8 },
+                reward: { type: 'SPECIAL_CARD', cardId: 'DIVINE_FAVOR' }
+            },
+            {
+                id: 'STUDY_SESSION',
+                offer: 'Học tập (Nâng cấp 1 lá)',
+                cost: { type: 'GOLD', amount: 45 },
+                reward: { type: 'UPGRADE_CARD' }
+            }
+        ]
+    },
+    'TRAVELING_HEALER': {
+        id: 'TRAVELING_HEALER',
+        name: 'Thầy Thuốc Lang Thang',
+        description: 'Một thầy thuốc tốt bụng có thể chữa lành vết thương.',
+        image: '⚕️',
+        dialogue: 'Tôi có thể giúp bạn hồi phục... với một chút đền đáp.',
+        trades: [
+            {
+                id: 'FULL_HEAL',
+                offer: 'Hồi phục hoàn toàn',
+                cost: { type: 'GOLD', amount: 80 },
+                reward: { type: 'FULL_HEAL' }
+            },
+            {
+                id: 'BLESSING_HEAL',
+                offer: 'Phước lành hồi phục',
+                cost: { type: 'GOLD', amount: 120 },
+                reward: { type: 'BLESSING', blessingId: 'HEALING_AURA' }
+            },
+            {
+                id: 'PURIFY_BODY',
+                offer: 'Thanh tẩy cơ thể',
+                cost: { type: 'GOLD', amount: 70 },
+                reward: { type: 'REMOVE_ALL_CURSES' }
             }
         ]
     }
@@ -301,7 +634,7 @@ export function startRandomEvent() {
 export function startEvent(eventId) {
     const eventData = EVENT_DATA[eventId];
     if (!eventData) return;
-    
+
     store.currentEvent = {
         ...eventData,
         choices: eventData.choices.filter(choice => canMakeChoice(choice))
@@ -317,7 +650,7 @@ export function startEvent(eventId) {
  */
 function canMakeChoice(choice) {
     if (!choice.requirements) return true;
-    
+
     return choice.requirements.every(req => {
         switch (req.type) {
             case 'GOLD':
@@ -338,14 +671,14 @@ function canMakeChoice(choice) {
  */
 export function makeEventChoice(choice) {
     if (!choice || !canMakeChoice(choice)) return;
-    
+
     soundManager.play('button');
-    
+
     // Thực hiện các hiệu ứng
     choice.effects.forEach(effect => {
         executeEventEffect(effect);
     });
-    
+
     // Kết thúc sự kiện
     store.currentEvent = null;
     store.gameState = 'MAP';
@@ -361,25 +694,25 @@ function executeEventEffect(effect) {
         case 'LOSE_GOLD':
             store.player.gold = Math.max(0, store.player.gold - effect.amount);
             break;
-            
+
         case 'GAIN_GOLD':
             store.player.gold += effect.amount;
             break;
-            
+
         case 'LOSE_HP':
             store.player.hp = Math.max(1, store.player.hp - effect.amount);
             break;
-            
+
         case 'LOSE_MAX_HP':
             store.player.maxHp = Math.max(1, store.player.maxHp - effect.amount);
             store.player.hp = Math.min(store.player.hp, store.player.maxHp);
             break;
-            
+
         case 'HEAL':
             store.player.hp = Math.min(store.player.maxHp, store.player.hp + effect.amount);
             soundManager.play('heal');
             break;
-            
+
         case 'GAIN_CARD':
             const cardData = CARD_DATA[effect.cardId] || SPECIAL_CARD_DATA[effect.cardId];
             if (cardData) {
@@ -392,15 +725,15 @@ function executeEventEffect(effect) {
                 store.deck.push(newCard);
             }
             break;
-            
+
         case 'GAIN_CURSE':
             addCurseToDecK(effect.curseId);
             break;
-            
+
         case 'GAIN_BLESSING':
             addBlessing(effect.blessingId);
             break;
-            
+
         case 'RANDOM_BLESSING_OR_CURSE':
             if (Math.random() < effect.chance) {
                 const blessingIds = Object.keys(BLESSING_DATA);
@@ -412,15 +745,85 @@ function executeEventEffect(effect) {
                 addCurseToDecK(randomCurse);
             }
             break;
-            
+
         case 'UPGRADE_CARDS':
             store.eventUpgradeCount = effect.amount;
             store.gameState = 'EVENT_UPGRADE_CARDS';
             break;
-            
+
         case 'REMOVE_ALL_CURSES':
             store.deck = store.deck.filter(card => !isCurse(card));
             break;
+
+        case 'GAIN_RARE_CARD':
+            generateRareCardForEvent();
+            break;
+
+        case 'RANDOM_OUTCOME':
+            executeRandomOutcome(effect);
+            break;
+
+        case 'REMOVE_RANDOM_CURSE':
+            removeRandomCurse();
+            break;
+    }
+}
+
+/**
+ * Thực hiện kết quả ngẫu nhiên
+ * @param {object} effect - Hiệu ứng với nhiều kết quả có thể
+ */
+function executeRandomOutcome(effect) {
+    const random = Math.random();
+    let cumulativeChance = 0;
+
+    for (const outcome of effect.outcomes) {
+        cumulativeChance += outcome.chance;
+        if (random <= cumulativeChance) {
+            outcome.effects.forEach(subEffect => {
+                executeEventEffect(subEffect);
+            });
+            break;
+        }
+    }
+}
+
+/**
+ * Tạo lá bài hiếm cho sự kiện
+ */
+function generateRareCardForEvent() {
+    const rareCards = Object.keys(CARD_DATA).filter(id =>
+        !['STRIKE', 'DEFEND'].includes(id) &&
+        !CURSE_DATA[id] &&
+        Math.random() < 0.4 // 40% chance for rare cards
+    );
+
+    if (rareCards.length > 0) {
+        const selectedCard = shuffleArray(rareCards)[0];
+        const cardData = CARD_DATA[selectedCard];
+        const newCard = {
+            ...cardData,
+            id: selectedCard,
+            uuid: crypto.randomUUID(),
+            isUpgraded: false
+        };
+        store.deck.push(newCard);
+        soundManager.play('card_obtain');
+    }
+}
+
+/**
+ * Loại bỏ curse ngẫu nhiên
+ */
+function removeRandomCurse() {
+    const curses = store.deck.filter(card => isCurse(card));
+    if (curses.length > 0) {
+        const randomCurse = shuffleArray(curses)[0];
+        const index = store.deck.findIndex(card => card.uuid === randomCurse.uuid);
+        if (index > -1) {
+            store.deck.splice(index, 1);
+            soundManager.play('card_remove');
+        }
     }
 }
 
@@ -431,7 +834,7 @@ function executeEventEffect(effect) {
 export function addCurseToDecK(curseId) {
     const curseData = CURSE_DATA[curseId];
     if (!curseData) return;
-    
+
     const curseCard = {
         ...curseData,
         uuid: crypto.randomUUID(),
@@ -448,7 +851,7 @@ export function addCurseToDecK(curseId) {
 function addBlessing(blessingId) {
     const blessingData = BLESSING_DATA[blessingId];
     if (!blessingData) return;
-    
+
     // Nếu blessing có duration = 0, thực hiện ngay lập tức
     if (blessingData.duration === 0) {
         executeBlessingEffect(blessingData.effect);
@@ -481,7 +884,7 @@ function executeBlessingEffect(effect) {
  * @returns {boolean}
  */
 function isCurse(card) {
-    return CURSE_DATA[card.id] !== undefined;
+    return CURSE_DATA[card.id] !== undefined || (CARD_DATA[card.id] && CARD_DATA[card.id].curse === true);
 }
 
 /**
@@ -489,13 +892,13 @@ function isCurse(card) {
  */
 export function applyBlessingsOnCombatStart() {
     if (!store.activeBlessings) return;
-    
+
     store.activeBlessings.forEach(blessing => {
         switch (blessing.effect.type) {
             case 'START_COMBAT_BLOCK':
                 store.player.block += blessing.effect.amount;
                 break;
-                
+
             case 'START_COMBAT_STATUS':
                 const existingStatus = store.player.statuses.find(s => s.id === blessing.effect.status);
                 if (existingStatus) {
@@ -507,14 +910,50 @@ export function applyBlessingsOnCombatStart() {
                     });
                 }
                 break;
+
+            case 'START_COMBAT_ENERGY':
+                store.player.energy += blessing.effect.amount;
+                store.player.maxEnergy += blessing.effect.amount;
+                break;
         }
-        
+
         // Giảm duration
         blessing.remainingDuration--;
     });
-    
+
     // Loại bỏ blessing đã hết hạn
     store.activeBlessings = store.activeBlessings.filter(b => b.remainingDuration > 0);
+}
+
+/**
+ * Áp dụng hiệu ứng blessing sau combat
+ */
+export function applyBlessingsPostCombat() {
+    if (!store.activeBlessings) return;
+
+    store.activeBlessings.forEach(blessing => {
+        switch (blessing.effect.type) {
+            case 'POST_COMBAT_HEAL':
+                store.player.hp = Math.min(store.player.maxHp, store.player.hp + blessing.effect.amount);
+                soundManager.play('heal');
+                break;
+        }
+    });
+}
+
+/**
+ * Áp dụng hiệu ứng blessing khi bắt đầu lượt
+ */
+export function applyBlessingsOnTurnStart() {
+    if (!store.activeBlessings) return;
+
+    store.activeBlessings.forEach(blessing => {
+        switch (blessing.effect.type) {
+            case 'START_TURN_DRAW':
+                // This would be handled by the combat manager
+                break;
+        }
+    });
 }
 
 /**
@@ -524,14 +963,14 @@ export function applyBlessingsOnCombatStart() {
  */
 export function applyGoldMultiplier(baseGold) {
     if (!store.activeBlessings) return baseGold;
-    
+
     let multiplier = 1;
     store.activeBlessings.forEach(blessing => {
         if (blessing.effect.type === 'GOLD_MULTIPLIER') {
             multiplier *= blessing.effect.multiplier;
         }
     });
-    
+
     return Math.floor(baseGold * multiplier);
 }
 
@@ -542,7 +981,7 @@ export function applyGoldMultiplier(baseGold) {
 export function startNPCEncounter(npcId) {
     const npcData = NPC_DATA[npcId];
     if (!npcData) return;
-    
+
     store.currentNPC = {
         ...npcData,
         trades: npcData.trades.filter(trade => canMakeTrade(trade))
@@ -577,9 +1016,9 @@ function canMakeTrade(trade) {
  */
 export function makeNPCTrade(trade) {
     if (!trade || !canMakeTrade(trade)) return;
-    
+
     soundManager.play('button');
-    
+
     // Thực hiện cost
     switch (trade.cost.type) {
         case 'GOLD':
@@ -596,7 +1035,7 @@ export function makeNPCTrade(trade) {
             store.gameState = 'NPC_REMOVE_CARD';
             return; // Không kết thúc encounter ngay
     }
-    
+
     // Thực hiện reward
     switch (trade.reward.type) {
         case 'GOLD':
@@ -621,10 +1060,50 @@ export function makeNPCTrade(trade) {
         case 'REMOVE_CURSE':
             removeCurseFromDeck();
             break;
+        case 'SCRY':
+            // This would be handled by showing next cards
+            store.gameState = 'NPC_SCRY';
+            store.scryAmount = trade.reward.amount;
+            return;
+        case 'FULL_HEAL':
+            store.player.hp = store.player.maxHp;
+            soundManager.play('heal');
+            break;
+        case 'UPGRADE_ALL_STRIKES':
+            upgradeAllStrikes();
+            break;
+        case 'SPECIAL_CARD':
+            const specialCard = SPECIAL_CARD_DATA[trade.reward.cardId] || CARD_DATA[trade.reward.cardId];
+            if (specialCard) {
+                const newCard = {
+                    ...specialCard,
+                    id: trade.reward.cardId,
+                    uuid: crypto.randomUUID(),
+                    isUpgraded: false
+                };
+                store.deck.push(newCard);
+            }
+            break;
+        case 'REMOVE_ALL_CURSES':
+            store.deck = store.deck.filter(card => !isCurse(card));
+            soundManager.play('purify');
+            break;
     }
-    
+
     // Kết thúc encounter
     endNPCEncounter();
+}
+
+/**
+ * Nâng cấp tất cả lá Strike
+ */
+function upgradeAllStrikes() {
+    store.deck.forEach(card => {
+        if (card.id === 'STRIKE' && !card.isUpgraded) {
+            card.isUpgraded = true;
+        }
+    });
+    soundManager.play('upgrade');
 }
 
 /**
@@ -640,11 +1119,11 @@ export function endNPCEncounter() {
  * Tạo phần thưởng lá bài hiếm
  */
 function generateRareCardReward() {
-    const rareCards = Object.keys(CARD_DATA).filter(id => 
-        !['STRIKE', 'DEFEND'].includes(id) && 
+    const rareCards = Object.keys(CARD_DATA).filter(id =>
+        !['STRIKE', 'DEFEND'].includes(id) &&
         Math.random() < 0.3 // 30% chance for rare cards
     );
-    
+
     if (rareCards.length > 0) {
         const selectedCard = shuffleArray(rareCards)[0];
         store.npcCardReward = CARD_DATA[selectedCard];
@@ -659,11 +1138,11 @@ function generateRareCardReward() {
  */
 function generateRareRelicReward() {
     const ownedRelicIds = store.relics.map(r => r.id);
-    const availableRelics = Object.values(RELIC_DATA).filter(r => 
+    const availableRelics = Object.values(RELIC_DATA).filter(r =>
         !ownedRelicIds.includes(r.id) &&
         !['BURNING_BLOOD', 'SNAKE_RING'].includes(r.id) // Exclude starting relics
     );
-    
+
     if (availableRelics.length > 0) {
         store.npcRelicReward = shuffleArray(availableRelics)[0];
         store.gameState = 'NPC_RELIC_REWARD';
@@ -700,11 +1179,15 @@ export function startRandomNPCEncounter() {
  * @param {object} card - Lá bài được rút
  */
 export function handleCurseOnDraw(card) {
-    const curseData = CURSE_DATA[card.id];
+    // Check both CURSE_DATA and CARD_DATA for curse definitions
+    const curseData = CURSE_DATA[card.id] || CARD_DATA[card.id];
     if (curseData && curseData.onDraw) {
+        console.log('Processing on draw curse effect for:', card.id, curseData.onDraw);
         switch (curseData.onDraw.type) {
             case 'LOSE_HP':
-                store.player.hp = Math.max(1, store.player.hp - curseData.onDraw.amount);
+                const hpLoss = curseData.onDraw.amount;
+                store.player.hp = Math.max(1, store.player.hp - hpLoss);
+                console.log(`Player lost ${hpLoss} HP from drawing curse ${card.id}. Current HP: ${store.player.hp}`);
                 soundManager.play('damage');
                 break;
         }
@@ -716,11 +1199,15 @@ export function handleCurseOnDraw(card) {
  */
 export function handleCursesEndOfTurn() {
     store.hand.forEach(card => {
-        const curseData = CURSE_DATA[card.id];
+        // Check both CURSE_DATA and CARD_DATA for curse definitions
+        const curseData = CURSE_DATA[card.id] || CARD_DATA[card.id];
         if (curseData && curseData.endOfTurnEffect) {
+            console.log('Processing end of turn curse effect for:', card.id, curseData.endOfTurnEffect);
             switch (curseData.endOfTurnEffect.type) {
                 case 'LOSE_HP':
-                    store.player.hp = Math.max(1, store.player.hp - curseData.endOfTurnEffect.amount);
+                    const hpLoss = curseData.endOfTurnEffect.amount;
+                    store.player.hp = Math.max(1, store.player.hp - hpLoss);
+                    console.log(`Player lost ${hpLoss} HP from curse ${card.id}. Current HP: ${store.player.hp}`);
                     soundManager.play('damage');
                     break;
             }
