@@ -49,34 +49,43 @@ class ParticleSystem {
     }
 
     update() {
-        this.particles = this.particles.filter(particle => {
-            particle.update();
-            return particle.life > 0;
-        });
+        // Batch update và filter để tránh giật
+        for (let i = this.particles.length - 1; i >= 0; i--) {
+            this.particles[i].update();
+            if (this.particles[i].life <= 0) {
+                this.particles.splice(i, 1);
+            }
+        }
     }
 
     render() {
         this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-        this.particles.forEach(particle => particle.render(this.ctx));
+
+        // Batch render để tối ưu performance
+        this.ctx.save();
+        for (let i = 0; i < this.particles.length; i++) {
+            this.particles[i].render(this.ctx);
+        }
+        this.ctx.restore();
     }
 
-    // Tạo particles khi chơi bài
+    // Tạo particles khi chơi bài - giảm số lượng để tránh giật
     createCardPlayEffect(x, y) {
-        for (let i = 0; i < 15; i++) {
+        for (let i = 0; i < 8; i++) {
             this.particles.push(new SparkleParticle(x, y));
         }
-        for (let i = 0; i < 8; i++) {
+        for (let i = 0; i < 4; i++) {
             this.particles.push(new EnergyTrailParticle(x, y));
         }
     }
 
-    // Tạo particles khi nhận damage
+    // Tạo particles khi nhận damage - tối ưu số lượng
     createDamageEffect(x, y, damage) {
-        const particleCount = Math.min(20, Math.max(5, damage));
+        const particleCount = Math.min(12, Math.max(3, Math.floor(damage / 2)));
         for (let i = 0; i < particleCount; i++) {
             this.particles.push(new BloodParticle(x, y));
         }
-        for (let i = 0; i < 3; i++) {
+        for (let i = 0; i < 2; i++) {
             this.particles.push(new ImpactParticle(x, y));
         }
     }
@@ -90,9 +99,20 @@ class ParticleSystem {
 
     // Tạo particles khi heal
     createHealEffect(x, y) {
-        for (let i = 0; i < 10; i++) {
+        for (let i = 0; i < 6; i++) {
             this.particles.push(new HealParticle(x, y));
         }
+    }
+
+    // Tạo attack effect từ player đến enemy
+    createAttackEffect(startX, startY, endX, endY, damage) {
+        // Tạo projectile effect
+        this.particles.push(new AttackProjectile(startX, startY, endX, endY, damage));
+
+        // Tạo impact effect tại target sau delay - giảm delay
+        setTimeout(() => {
+            this.createDamageEffect(endX, endY, damage);
+        }, 200);
     }
 
     destroy() {
@@ -282,6 +302,56 @@ class HealParticle extends Particle {
         ctx.shadowColor = this.color;
         ctx.beginPath();
         ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+    }
+}
+
+// Attack projectile particle
+class AttackProjectile extends Particle {
+    constructor(startX, startY, endX, endY, damage) {
+        super(startX, startY);
+        this.startX = startX;
+        this.startY = startY;
+        this.endX = endX;
+        this.endY = endY;
+        this.progress = 0;
+        this.speed = 0.05; // 5% per frame
+        this.size = Math.min(8, Math.max(3, damage / 3));
+        this.color = damage >= 15 ? '#ff4444' : '#fbbf24';
+        this.maxLife = this.life = 1.0;
+    }
+
+    update() {
+        this.progress += this.speed;
+        if (this.progress >= 1) {
+            this.life = 0;
+            return;
+        }
+
+        // Lerp position
+        this.x = this.startX + (this.endX - this.startX) * this.progress;
+        this.y = this.startY + (this.endY - this.startY) * this.progress;
+
+        // Add slight arc
+        const arc = Math.sin(this.progress * Math.PI) * 30;
+        this.y -= arc;
+    }
+
+    render(ctx) {
+        ctx.save();
+        ctx.globalAlpha = this.alpha;
+        ctx.fillStyle = this.color;
+        ctx.shadowBlur = 10;
+        ctx.shadowColor = this.color;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Add trail effect
+        ctx.globalAlpha = this.alpha * 0.3;
+        ctx.beginPath();
+        ctx.arc(this.x - 5, this.y, this.size * 0.6, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
     }

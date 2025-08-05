@@ -76,6 +76,7 @@ export function generateBranchingMap() {
             numNodes = getRandomInt(config.nodesPerFloor[0], config.nodesPerFloor[1]);
             const allTypes = ['MONSTER', 'MONSTER', 'MONSTER', 'SHOP', 'REST', 'MYSTERY', 'MYSTERY'];
             nodeTypes = shuffleArray(allTypes).slice(0, numNodes);
+            console.log(`Floor ${floor}: Generated ${numNodes} nodes with types:`, nodeTypes);
         }
         const y = config.yPadding + floor * config.floorSpacing;
         const availableWidth = config.width - 2 * config.xPadding;
@@ -114,9 +115,24 @@ function findNodeById(nodeId) {
  * @returns {string} ID của một kẻ địch.
  */
 function getEnemyForNodeType(type) {
-    const enemyPool = Object.keys(ENEMY_DATA).filter(id => ENEMY_DATA[id].type === type && ENEMY_DATA[id].act === store.currentAct);
-    if (!enemyPool.length) return 'CULTIST';
-    return shuffleArray(enemyPool)[0];
+    // Map node type to enemy type
+    const enemyType = type === 'MONSTER' ? 'NORMAL' : type;
+    
+    const enemyPool = Object.keys(ENEMY_DATA).filter(id => 
+        ENEMY_DATA[id].type === enemyType && ENEMY_DATA[id].act === store.currentAct
+    );
+    
+    console.log(`Getting enemy for node type: ${type}, enemy type: ${enemyType}, act: ${store.currentAct}`);
+    console.log(`Enemy pool:`, enemyPool);
+    
+    if (!enemyPool.length) {
+        console.warn(`No enemies found for type ${enemyType} in act ${store.currentAct}, defaulting to CULTIST`);
+        return 'CULTIST';
+    }
+    
+    const selectedEnemy = shuffleArray(enemyPool)[0];
+    console.log(`Selected enemy: ${selectedEnemy}`);
+    return selectedEnemy;
 }
 
 /**

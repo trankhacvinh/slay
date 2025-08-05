@@ -12,9 +12,9 @@ import { store, resetStore } from './store.js';
 import { CARD_DATA, RELIC_DATA, STATUS_INFO_DATA, MAP_CONFIG, CHARACTER_DATA } from './gameData.js';
 import { deepCopy } from './services/utility.js';
 import { soundManager } from './services/soundManager.js';
-import { particleSystem } from './services/particleSystem.js';
-import { screenShake } from './services/screenShake.js';
-import { cardAnimations } from './services/cardAnimations.js';
+// import { particleSystem } from './services/particleSystem.js';
+// import { screenShake } from './services/screenShake.js';
+// import { cardAnimations } from './services/cardAnimations.js';
 import * as persistence from './services/persistence.js';
 import * as mapManager from './services/mapManager.js';
 import * as combatManager from './services/combatManager.js';
@@ -34,12 +34,14 @@ createApp({
             resetStore();
             store.selectedCharacterId = selectedId;
             store.gameState = 'MAP';
+            store.currentAct = 1; // Ensure we start at Act 1
 
             store.player.hp = charData.maxHp;
             store.player.maxHp = charData.maxHp;
             store.relics = [deepCopy(RELIC_DATA[charData.relicId])];
             store.deck = charData.deck.map(id => ({ ...CARD_DATA[id], id, uuid: crypto.randomUUID(), isUpgraded: false }));
 
+            console.log('Starting new game, current act:', store.currentAct);
             mapManager.generateBranchingMap();
             persistence.saveGame();
             

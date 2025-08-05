@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Test</title>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-900 text-white">
+    <div id="app" class="min-h-screen p-8">
+        <h1 class="text-4xl text-center mb-8">Game Test</h1>
+        <div class="text-center">
+            <p>Game State: {{ gameState }}</p>
+            <button @click="gameState = 'CHARACTER_SELECT'" class="bg-blue-600 px-4 py-2 rounded m-2">Character Select</button>
+            <button @click="gameState = 'MAP'" class="bg-green-600 px-4 py-2 rounded m-2">Map</button>
+            <button @click="gameState = 'COMBAT'" class="bg-red-600 px-4 py-2 rounded m-2">Combat</button>
+        </div>
+        
+        <div v-if="gameState === 'CHARACTER_SELECT'" class="text-center mt-8">
+            <h2 class="text-2xl mb-4">Character Select Screen</h2>
+            <div class="bg-gray-800 p-4 rounded">Character selection works!</div>
+        </div>
+        
+        <div v-if="gameState === 'MAP'" class="text-center mt-8">
+            <h2 class="text-2xl mb-4">Map Screen</h2>
+            <div class="bg-gray-800 p-4 rounded">Map works!</div>
+        </div>
+        
+        <div v-if="gameState === 'COMBAT'" class="text-center mt-8">
+            <h2 class="text-2xl mb-4">Combat Screen</h2>
+            <div class="bg-gray-800 p-4 rounded">Combat works!</div>
+        </div>
+    </div>
+
+    <script>
+        const { createApp } = Vue;
+        
+        createApp({
+            data() {
+                return {
+                    gameState: 'CHARACTER_SELECT'
+                }
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

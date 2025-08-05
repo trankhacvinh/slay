@@ -15,21 +15,24 @@
         /* Thêm CSS cho ảnh chân dung nhân vật */
         .character-card {
             position: relative;
-            padding-top: 150px; /* Tạo không gian cho ảnh */
+            padding-top: 150px;
+            /* Tạo không gian cho ảnh */
             background-size: cover;
         }
 
         .character-portrait {
             position: absolute;
-            top: -60px; /* Để ảnh nổi lên trên */
+            top: -60px;
+            /* Để ảnh nổi lên trên */
             left: 50%;
             transform: translateX(-50%);
             width: 200px;
             height: 200px;
             object-fit: contain;
-            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.4));
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.4));
             transition: transform 0.3s ease;
-            pointer-events: none; /* Tránh ảnh chặn click vào card */
+            pointer-events: none;
+            /* Tránh ảnh chặn click vào card */
         }
 
         .character-card:hover .character-portrait {
@@ -53,7 +56,7 @@
                         :style="`background-image: url('${char.portrait}')`"
                         @click="store.selectedCharacterId = char.id">
                         <!-- ADDED: Character Portrait Image -->
-                        <!-- <img :src="char.portrait" class="character-portrait" :alt="char.name"> --> 
+                        <!-- <img :src="char.portrait" class="character-portrait" :alt="char.name"> -->
                         <h2 class="text-3xl font-bold mb-2"
                             :class="{ 'text-green-300': store.selectedCharacterId === char.id }">{{ char.name }}</h2>
                         <p class="text-gray-300 mb-4 h-20">{{ char.description }}</p>
@@ -76,13 +79,11 @@
                 <div>
                     <!-- Floating Damage/Heal Numbers (Managed by Vue) -->
                     <transition-group name="effect-number" tag="div">
-                        <div v-for="num in store.ui.floatingNumbers" :key="num.id"
-                            :class="[
+                        <div v-for="num in store.ui.floatingNumbers" :key="num.id" :class="[
                                 num.type === 'heal' ? 'heal-number' : 'damage-number',
                                 num.type === 'block' ? 'block-number' : '',
                                 num.isCritical ? 'critical-hit' : ''
-                            ]"
-                            :style="{ left: num.x + 'px', top: num.y + 'px' }">
+                            ]" :style="{ left: num.x + 'px', top: num.y + 'px' }">
                             {{ num.type === 'heal' ? '+' : '' }}{{ num.type === 'block' ? '🛡️' : '' }}{{ num.amount }}
                         </div>
                     </transition-group>
@@ -374,22 +375,30 @@
                             <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
                                 <div v-for="(card, index) in store.deck" :key="card.uuid"
                                     @click="actions.eventUpgradeCard(card.uuid)"
-                                    class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg"
+                                    class="card w-40 h-56 rounded-lg shadow-lg border-2 relative overflow-hidden"
                                     :class="[card.isUpgraded ? 'border-yellow-400 cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-green-400 border-slate-500']">
-                                    <div class="flex justify-between items-start">
-                                        <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">
-                                            {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                        </span>
-                                        <span
-                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
-                                            {{ actions.getCardData(card).cost }}
-                                        </span>
-                                    </div>
-                                    <div class="text-sm text-center my-auto"
-                                        :class="{'text-green-300': card.isUpgraded}">
-                                        {{ actions.getCardData(card).description }}
-                                    </div>
-                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+
+                                    <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
+
+                                    <div class="card-content">
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-sm"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="flex-grow flex items-center justify-center">
+                                            <div class="text-xs text-center px-1"
+                                                :class="{'text-green-300': card.isUpgraded}">
+                                                {{ actions.getCardData(card).description }}
+                                            </div>
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type
+                                            }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -399,18 +408,25 @@
                         <div v-if="store.gameState === 'NPC_CARD_REWARD'" class="text-center">
                             <h2 class="text-3xl font-bold mb-6">Bạn nhận được lá bài hiếm!</h2>
                             <div @click="actions.selectNPCCardReward()"
-                                class="card w-48 h-64 bg-slate-700 rounded-lg p-4 flex flex-col justify-between border-2 border-yellow-400 shadow-lg cursor-pointer hover:border-yellow-300 mx-auto">
-                                <div class="flex justify-between items-start">
-                                    <span class="font-bold text-lg text-yellow-300">{{ store.npcCardReward.name
-                                        }}</span>
-                                    <span
-                                        class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
-                                        {{ store.npcCardReward.cost }}
-                                    </span>
+                                class="card w-48 h-64 rounded-lg shadow-lg border-2 border-yellow-400 cursor-pointer hover:border-yellow-300 mx-auto relative overflow-hidden">
+
+                                <img :src="store.npcCardReward.image" class="card-art" alt="Card Art">
+
+                                <div class="card-content">
+                                    <div class="flex justify-between items-start">
+                                        <span class="font-bold text-sm text-yellow-300">{{ store.npcCardReward.name
+                                            }}</span>
+                                        <span
+                                            class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                            {{ store.npcCardReward.cost }}
+                                        </span>
+                                    </div>
+                                    <div class="flex-grow flex items-center justify-center">
+                                        <div class="text-xs text-center px-1 text-yellow-200">{{
+                                            store.npcCardReward.description }}</div>
+                                    </div>
+                                    <div class="text-xs text-center text-gray-400">{{ store.npcCardReward.type }}</div>
                                 </div>
-                                <div class="text-sm text-center my-auto text-yellow-200">{{
-                                    store.npcCardReward.description }}</div>
-                                <div class="text-xs text-center text-gray-400">{{ store.npcCardReward.type }}</div>
                             </div>
                         </div>
 
@@ -460,22 +476,30 @@
                             <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
                                 <div v-for="(card, index) in store.deck" :key="card.uuid"
                                     @click="actions.npcUpgradeCard(card.uuid)"
-                                    class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg"
+                                    class="card w-40 h-56 rounded-lg shadow-lg border-2 relative overflow-hidden"
                                     :class="[card.isUpgraded ? 'border-yellow-400 cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-green-400 border-slate-500']">
-                                    <div class="flex justify-between items-start">
-                                        <span class="font-bold text-lg" :class="{'text-green-400': card.isUpgraded}">
-                                            {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                        </span>
-                                        <span
-                                            class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">
-                                            {{ actions.getCardData(card).cost }}
-                                        </span>
-                                    </div>
-                                    <div class="text-sm text-center my-auto"
-                                        :class="{'text-green-300': card.isUpgraded}">
-                                        {{ actions.getCardData(card).description }}
-                                    </div>
-                                    <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type }}
+
+                                    <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
+
+                                    <div class="card-content">
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-sm"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="flex-grow flex items-center justify-center">
+                                            <div class="text-xs text-center px-1"
+                                                :class="{'text-green-300': card.isUpgraded}">
+                                                {{ actions.getCardData(card).description }}
+                                            </div>
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type
+                                            }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -526,15 +550,22 @@
                                 <div class="flex gap-6">
                                     <div v-for="card in store.cardRewardOptions" :key="card.id"
                                         @click="actions.selectCardReward(card)"
-                                        class="card w-48 h-64 bg-slate-700 rounded-lg p-4 flex flex-col justify-between border-2 border-slate-500 shadow-lg cursor-pointer hover:border-yellow-400">
-                                        <div class="flex justify-between items-start">
-                                            <span class="font-bold text-lg">{{ card.name }}</span>
-                                            <span
-                                                class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
-                                                card.cost }}</span>
+                                        class="card w-48 h-64 bg-slate-700 rounded-lg shadow-lg cursor-pointer hover:border-yellow-400 relative overflow-hidden border-2 border-slate-500">
+
+                                        <img :src="card.image" class="card-art" alt="Card Art">
+
+                                        <div class="card-content">
+                                            <div class="flex justify-between items-start">
+                                                <span class="font-bold text-sm">{{ card.name }}</span>
+                                                <span
+                                                    class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">{{
+                                                    card.cost }}</span>
+                                            </div>
+                                            <div class="flex-grow flex items-center justify-center">
+                                                <div class="text-xs text-center px-1">{{ card.description }}</div>
+                                            </div>
+                                            <div class="text-xs text-center text-gray-400">{{ card.type }}</div>
                                         </div>
-                                        <div class="text-sm text-center my-auto">{{ card.description }}</div>
-                                        <div class="text-xs text-center text-gray-400">{{ card.type }}</div>
                                     </div>
                                 </div>
                             </div>
@@ -573,21 +604,28 @@
                                 <div class="flex flex-wrap gap-4 justify-center overflow-y-auto max-h-[80vh]">
                                     <div v-for="(card, index) in store.deck" :key="card.uuid"
                                         @click="actions.upgradeCard(card.uuid)"
-                                        class="card w-40 h-56 bg-slate-700 rounded-lg p-3 flex flex-col justify-between border-2 shadow-lg"
+                                        class="card w-40 h-56 rounded-lg shadow-lg border-2 relative overflow-hidden"
                                         :class="[card.isUpgraded ? 'border-yellow-400 cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-green-400 border-slate-500']">
-                                        <div class="flex justify-between items-start">
-                                            <span class="font-bold text-lg"
-                                                :class="{'text-green-400': card.isUpgraded}">{{
-                                                actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}</span>
-                                            <span
-                                                class="w-8 h-8 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white">{{
-                                                actions.getCardData(card).cost }}</span>
-                                        </div>
-                                        <div class="text-sm text-center my-auto"
-                                            :class="{'text-green-300': card.isUpgraded}">{{
-                                            actions.getCardData(card).description }}</div>
-                                        <div class="text-xs text-center text-gray-400">{{ actions.getCardData(card).type
-                                            }}
+
+                                        <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
+
+                                        <div class="card-content">
+                                            <div class="flex justify-between items-start">
+                                                <span class="font-bold text-sm"
+                                                    :class="{'text-green-400': card.isUpgraded}">{{
+                                                    actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : ''
+                                                    }}</span>
+                                                <span
+                                                    class="w-6 h-6 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">{{
+                                                    actions.getCardData(card).cost }}</span>
+                                            </div>
+                                            <div class="flex-grow flex items-center justify-center">
+                                                <div class="text-xs text-center px-1"
+                                                    :class="{'text-green-300': card.isUpgraded}">{{
+                                                    actions.getCardData(card).description }}</div>
+                                            </div>
+                                            <div class="text-xs text-center text-gray-400">{{
+                                                actions.getCardData(card).type }}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -604,12 +642,17 @@
                             </div>
 
                             <!-- Act Transition Screen -->
-                            <div v-if="store.gameState === 'ACT_TRANSITION'" class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
-                                <div class="act-transition-container bg-gray-900 rounded-xl p-6 border-2 border-yellow-500 shadow-2xl max-w-md w-full mx-4">
+                            <div v-if="store.gameState === 'ACT_TRANSITION'"
+                                class="fixed inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50">
+                                <div
+                                    class="act-transition-container bg-gray-900 rounded-xl p-6 border-2 border-yellow-500 shadow-2xl max-w-md w-full mx-4">
                                     <div class="text-center text-white">
-                                        <h2 class="text-4xl font-bold mb-3 text-yellow-400 animate-pulse">ACT {{ store.currentAct }}</h2>
-                                        <h3 class="text-xl font-semibold mb-2 text-white">{{ actions.getCurrentActName() }}</h3>
-                                        <p class="text-sm text-gray-300 mb-4">{{ actions.getCurrentActDescription() }}</p>
+                                        <h2 class="text-4xl font-bold mb-3 text-yellow-400 animate-pulse">ACT {{
+                                            store.currentAct }}</h2>
+                                        <h3 class="text-xl font-semibold mb-2 text-white">{{ actions.getCurrentActName()
+                                            }}</h3>
+                                        <p class="text-sm text-gray-300 mb-4">{{ actions.getCurrentActDescription() }}
+                                        </p>
 
                                         <div class="act-rewards bg-gray-800 rounded-lg p-4 mb-4">
                                             <h4 class="text-lg font-bold mb-3 text-green-400">🎁 Phần Thưởng</h4>
@@ -619,28 +662,32 @@
                                                         <span class="text-red-500">❤️</span>
                                                         <span>Hồi HP</span>
                                                     </span>
-                                                    <span class="text-green-400 font-semibold">+{{ store.actRewards?.heal || 0 }}</span>
+                                                    <span class="text-green-400 font-semibold">+{{
+                                                        store.actRewards?.heal || 0 }}</span>
                                                 </div>
                                                 <div class="flex justify-between items-center">
                                                     <span class="flex items-center gap-2">
                                                         <span class="text-yellow-400">💰</span>
                                                         <span>Vàng</span>
                                                     </span>
-                                                    <span class="text-yellow-400 font-semibold">+{{ store.actRewards?.gold || 0 }}</span>
+                                                    <span class="text-yellow-400 font-semibold">+{{
+                                                        store.actRewards?.gold || 0 }}</span>
                                                 </div>
                                                 <div class="flex justify-between items-center">
                                                     <span class="flex items-center gap-2">
                                                         <span class="text-green-400">⬆️</span>
                                                         <span>Nâng cấp</span>
                                                     </span>
-                                                    <span class="text-green-400 font-semibold text-xs">{{ store.actRewards?.upgradedCard || 'Không có' }}</span>
+                                                    <span class="text-green-400 font-semibold text-xs">{{
+                                                        store.actRewards?.upgradedCard || 'Không có' }}</span>
                                                 </div>
                                                 <div class="flex justify-between items-center">
                                                     <span class="flex items-center gap-2">
                                                         <span class="text-blue-400">✨</span>
                                                         <span>Loại bỏ</span>
                                                     </span>
-                                                    <span class="text-blue-400 font-semibold text-xs">{{ store.actRewards?.removedCurse || 'Không có' }}</span>
+                                                    <span class="text-blue-400 font-semibold text-xs">{{
+                                                        store.actRewards?.removedCurse || 'Không có' }}</span>
                                                 </div>
                                             </div>
                                         </div>
@@ -707,8 +754,11 @@
                             <div class="flex items-center justify-between mb-2">
                                 <div class="flex items-center gap-2">
                                     <!-- UPDATED: Character Avatar Image -->
-                                    <div class="character-avatar w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-lg overflow-hidden">
-                                        <img v-if="actions.getCharacterAvatarUrl()" :src="actions.getCharacterAvatarUrl()" class="w-full h-full object-contain shadow-2xl" alt="Avatar">
+                                    <div
+                                        class="character-avatar w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-lg overflow-hidden">
+                                        <img v-if="actions.getCharacterAvatarUrl()"
+                                            :src="actions.getCharacterAvatarUrl()"
+                                            class="w-full h-full object-contain shadow-2xl" alt="Avatar">
                                         <span v-else>{{ actions.getCharacterIcon() }}</span>
                                     </div>
                                     <div>
@@ -767,8 +817,11 @@
                             <div class="character-overview mb-6 p-4 bg-gray-700 rounded-lg">
                                 <div class="flex items-center gap-4 mb-4">
                                     <!-- UPDATED: Large Character Avatar Image -->
-                                    <div class="character-avatar-large w-32 h-32 bg-gray-700 flex items-center justify-center text-3xl overflow-hidden">
-                                        <img v-if="actions.getCharacterAvatarUrl()" :src="actions.getCharacterAvatarUrl()" class="w-full h-full object-contain" alt="Avatar">
+                                    <div
+                                        class="character-avatar-large w-32 h-32 bg-gray-700 flex items-center justify-center text-3xl overflow-hidden">
+                                        <img v-if="actions.getCharacterAvatarUrl()"
+                                            :src="actions.getCharacterAvatarUrl()" class="w-full h-full object-contain"
+                                            alt="Avatar">
                                         <span v-else>{{ actions.getCharacterIcon() }}</span>
                                     </div>
                                     <div>
@@ -866,7 +919,8 @@
                                         class="deck-card bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition-all cursor-pointer"
                                         @click="actions.showCardDetail(card)">
                                         <div class="flex justify-between items-start mb-1">
-                                            <span class="font-bold text-sm" :class="{'text-green-400': card.isUpgraded}">
+                                            <span class="font-bold text-sm"
+                                                :class="{'text-green-400': card.isUpgraded}">
                                                 {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
                                             </span>
                                             <span
@@ -887,7 +941,8 @@
                     </div>
 
                     <!-- Main Game Area -->
-                    <div v-if="store.gameState === 'MAP'" class="w-full h-full flex flex-col items-center justify-center">
+                    <div v-if="store.gameState === 'MAP'"
+                        class="w-full h-full flex flex-col items-center justify-center">
                         <div
                             class="absolute top-4 right-4 text-2xl font-bold text-yellow-400 bg-gray-800 px-4 py-2 rounded-lg">
                             💰 {{ store.player.gold }}
@@ -910,7 +965,8 @@
 
                                     <!-- Draw floor indicators -->
                                     <g v-for="(floor, floorIndex) in store.map" :key="`floor-${floorIndex}`">
-                                        <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator" text-anchor="start">
+                                        <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator"
+                                            text-anchor="start">
                                             Tầng {{ floorIndex + 1 }}
                                         </text>
                                     </g>
@@ -987,8 +1043,8 @@
                                     <!-- HP -->
                                     <div class="flex items-center gap-2">
                                         <span class="text-red-500 text-2xl font-black">❤️</span>
-                                        <span class="text-xl font-bold" 
-                                              :class="{ 'low-hp-warning': store.player.hp / store.player.maxHp <= 0.3 }">
+                                        <span class="text-xl font-bold"
+                                            :class="{ 'low-hp-warning': store.player.hp / store.player.maxHp <= 0.3 }">
                                             {{ store.player.hp }} / {{ store.player.maxHp }}
                                         </span>
                                     </div>
@@ -1040,16 +1096,12 @@
 
                             <div class="hand-container">
                                 <div v-for="(card, index) in store.hand" :key="card.uuid"
-                                    @click="actions.playCard(card, index)" 
-                                    @mouseenter="actions.onCardHover(card)"
-                                    class="card rounded-lg shadow-lg cursor-pointer"
-                                    :class="[
+                                    @click="actions.playCard(card, index)"
+                                    class="card rounded-lg shadow-lg cursor-pointer" :class="[
                                             actions.canPlay(card) ? 'can-play card-playable-glow' : 'cannot-play',
                                             actions.getCardData(card)?.curse ? 'curse border-red-500 bg-red-900' : '',
                                             actions.getCardData(card)?.unplayable ? 'opacity-60' : ''
-                                        ]" 
-                                    :ref="`card-${card.uuid}`"
-                                    :data-card-uuid="card.uuid"
+                                        ]" :ref="`card-${card.uuid}`" :data-card-uuid="card.uuid"
                                     :style="actions.getCardStyle(index, store.hand.length)">
 
                                     <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">

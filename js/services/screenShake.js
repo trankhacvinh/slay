@@ -44,10 +44,12 @@ class ScreenShake {
         }
 
         const progress = this.currentTime / this.duration;
-        const currentIntensity = this.intensity * (1 - progress); // Giảm dần
+        const currentIntensity = this.intensity * (1 - progress * progress); // Smoother falloff
         
-        const offsetX = (Math.random() - 0.5) * currentIntensity * 2;
-        const offsetY = (Math.random() - 0.5) * currentIntensity * 2;
+        // Use sine wave for smoother shake
+        const time = this.currentTime * 0.01;
+        const offsetX = Math.sin(time * 15) * currentIntensity;
+        const offsetY = Math.cos(time * 12) * currentIntensity * 0.7;
         
         if (this.targetElement) {
             this.targetElement.style.transform = `${this.originalTransform} translate(${offsetX}px, ${offsetY}px)`;

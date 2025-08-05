@@ -36,15 +36,15 @@ class CardAnimations {
         // Ẩn card gốc tạm thời
         cardElement.style.opacity = '0';
 
-        // Animate đến target
+        // Animate đến target với easing mượt hơn
         requestAnimationFrame(() => {
             const targetCenterX = targetRect.left + targetRect.width / 2;
             const targetCenterY = targetRect.top + targetRect.height / 2;
             
             cardClone.style.left = (targetCenterX - cardRect.width / 2) + 'px';
             cardClone.style.top = (targetCenterY - cardRect.height / 2) + 'px';
-            cardClone.style.transform = 'scale(0.8) rotate(5deg)';
-            cardClone.style.opacity = '0.8';
+            cardClone.style.transform = 'scale(0.7) rotate(8deg)';
+            cardClone.style.opacity = '0.9';
         });
 
         // Tạo particle effect tại vị trí target

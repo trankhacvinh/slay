@@ -69,12 +69,31 @@ function applyEffect(effect, primaryTarget, cardInstance) {
 
                     if (damage <= 0) return;
 
+                    // Tạo attack effect từ player đến enemy
+                    const playerElement = document.querySelector('.player-stats');
+                    const enemyElement = document.querySelector(`[ref="enemy-${t.uuid}"]`);
+                    
+                    if (playerElement && enemyElement) {
+                        const playerRect = playerElement.getBoundingClientRect();
+                        const enemyRect = enemyElement.getBoundingClientRect();
+                        
+                        const startX = playerRect.left + playerRect.width / 2;
+                        const startY = playerRect.top + playerRect.height / 2;
+                        const endX = enemyRect.left + enemyRect.width / 2;
+                        const endY = enemyRect.top + enemyRect.height / 2;
+                        
+                        particleSystem.createAttackEffect(startX, startY, endX, endY, damage);
+                    }
+
                     const damageTaken = Math.max(0, damage - t.block);
                     t.block = Math.max(0, t.block - damage);
                     t.hp -= damageTaken;
                     
-                    showEffectNumber(t, damage, 'damage');
-                    soundManager.play('damage');
+                    // Delay damage number để sync với particle effect - giảm delay
+                    setTimeout(() => {
+                        showEffectNumber(t, damage, 'damage');
+                        soundManager.play('damage');
+                    }, 200);
 
                     if (t.hp <= 0 && t.splitOnDeath) {
                         for (let j = 0; j < t.splitOnDeath.count; j++) {
