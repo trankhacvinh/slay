@@ -123,14 +123,6 @@ createApp({
                 store.ui.selectedBackground = bgUrl;
                 persistence.saveGame();
             },
-            getCurrentActBackground: () => {
-                const actBackgrounds = {
-                    1: './images/backgrounds/bg1.png',
-                    2: './images/backgrounds/bg2.png', 
-                    3: './images/backgrounds/bg3.png'
-                };
-                return actBackgrounds[store.currentAct] || './images/backgrounds/bg1.png';
-            },
             getCardStyle: (index, totalCards) => {
                 const rotationRange = 40;
                 const rotation = (index - (totalCards - 1) / 2) * (rotationRange / totalCards);
@@ -225,12 +217,16 @@ createApp({
                 if (!store.selectedCharacterId) return '';
                 return CHARACTER_DATA[store.selectedCharacterId]?.description || '';
             },
+            // *** FIXED: Added getCharacterIcon back to prevent crash ***
             getCharacterIcon: () => {
                 if (!store.selectedCharacterId) return '❓';
                 return store.selectedCharacterId === 'IRONCLAD' ? '⚔️' : '🗡️';
             },
+            getCharacterAvatarUrl: () => {
+                if (!store.selectedCharacterId) return '';
+                return CHARACTER_DATA[store.selectedCharacterId]?.avatar || '';
+            },
             ...eventManager,
-            // Event-specific actions
             eventUpgradeCard: (uuid) => {
                 const card = store.deck.find(c => c.uuid === uuid);
                 if (card && !card.isUpgraded && store.eventUpgradeCount > 0) {
@@ -247,6 +243,7 @@ createApp({
                     soundManager.play('button');
                     const newCard = {
                         ...store.npcCardReward,
+                        id: store.npcCardReward.id,
                         uuid: crypto.randomUUID(),
                         isUpgraded: false
                     };
@@ -280,183 +277,28 @@ createApp({
                 }
             },
             getCardData: (card) => {
-                // Helper function to get card data including special cards
-                return CARD_DATA[card.id] || eventManager.SPECIAL_CARD_DATA[card.id] || eventManager.CURSE_DATA[card.id] || card;
+                return combatManager.getCardData(card) || card;
             },
             canMakeEventChoice: (choice) => {
                 if (!choice.requirements) return true;
                 return choice.requirements.every(req => {
                     switch (req.type) {
-                        case 'GOLD':
-                            return store.player.gold >= req.amount;
-                        case 'HP':
-                            return store.player.hp >= req.amount;
-                        case 'MAX_HP':
-                            return store.player.maxHp > req.amount;
-                        default:
-                            return true;
+                        case 'GOLD': return store.player.gold >= req.amount;
+                        case 'HP': return store.player.hp > req.amount;
+                        case 'MAX_HP': return store.player.maxHp > req.amount;
+                        default: return true;
                     }
                 });
             },
-            // Debug function to test blessing system
-            testAddBlessing: () => {
-                console.log('Adding test blessing...');
-                if (!store.activeBlessings) store.activeBlessings = [];
-                store.activeBlessings.push({
-                    id: 'DIVINE_PROTECTION',
-                    name: 'Phước Lành Thần Thánh',
-                    icon: '🛡️',
-                    description: 'Trong 3 trận tiếp theo, bắt đầu với 15 Giáp.',
-                    duration: 3,
-                    remainingDuration: 3,
-                    effect: { type: 'START_COMBAT_BLOCK', amount: 15 }
-                });
-                console.log('Active blessings:', store.activeBlessings);
-                persistence.saveGame();
-            },
-            // Debug function to test curse system
-            testAddCurse: () => {
-                console.log('Adding test curse...');
-                const curseCard = {
-                    id: 'WRITHING',
-                    name: 'Writhing',
-                    cost: -1,
-                    type: 'Curse',
-                    target: 'SELF',
-                    image: './images/cards/curse_writhing.png',
-                    description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.',
-                    effects: [],
-                    curse: true,
-                    unplayable: true,
-                    uuid: crypto.randomUUID(),
-                    isUpgraded: false,
-                    endOfTurnEffect: { type: 'LOSE_HP', amount: 1 }
-                };
-                store.deck.push(curseCard);
-                console.log('Deck with curse:', store.deck.filter(c => c.curse));
-                persistence.saveGame();
-            },
-            // Quick test function for events
-            quickTestEvent: () => {
-                console.log('Starting test event...');
-                eventManager.startEvent('CURSED_TOME');
-            },
-            // Quick test function for NPC
-            quickTestNPC: () => {
-                console.log('Starting test NPC...');
-                eventManager.startNPCEncounter('MYSTERIOUS_MERCHANT');
-            },
-            // Act progression functions
             getCurrentActName: () => {
-                const actConfig = { 1: { name: 'Hầm Ngục Cổ Đại' }, 2: { name: 'Thành Phố Cổ Đại' }, 3: { name: 'Đỉnh Tháp Vô Tận' } };
-                return actConfig[store.currentAct]?.name || 'Act Không Xác Định';
+                return ACT_CONFIG[store.currentAct]?.name || 'Act Không Xác Định';
             },
             getCurrentActDescription: () => {
-                const actConfig = { 
-                    1: { description: 'Những tầng sâu đầu tiên của tháp bí ẩn.' }, 
-                    2: { description: 'Tàn tích của một nền văn minh đã mất.' }, 
-                    3: { description: 'Tầng cao nhất nơi ẩn chứa những bí mật cuối cùng.' } 
-                };
-                return actConfig[store.currentAct]?.description || 'Mô tả không có sẵn';
+                return ACT_CONFIG[store.currentAct]?.description || 'Mô tả không có sẵn';
             },
             getActConfig: () => {
-                return { 1: { name: 'Hầm Ngục Cổ Đại' }, 2: { name: 'Thành Phố Cổ Đại' }, 3: { name: 'Đỉnh Tháp Vô Tận' } };
+                return ACT_CONFIG;
             },
-            // Test curse effects
-            testCurseEffects: () => {
-                console.log('Testing curse effects...');
-                // Add WRITHING curse to hand for testing
-                const writhing = {
-                    id: 'WRITHING',
-                    name: 'Writhing',
-                    cost: -1,
-                    type: 'Curse',
-                    target: 'SELF',
-                    image: './images/cards/curse_writhing.png',
-                    description: 'Không thể chơi. Vào cuối lượt, nếu lá này ở trên tay, mất 1 HP.',
-                    effects: [],
-                    curse: true,
-                    unplayable: true,
-                    uuid: crypto.randomUUID(),
-                    isUpgraded: false,
-                    endOfTurnEffect: { type: 'LOSE_HP', amount: 1 }
-                };
-                store.hand.push(writhing);
-                console.log('Added WRITHING to hand. Current hand:', store.hand);
-                console.log('Current HP:', store.player.hp);
-                
-                // Manually trigger end of turn curse effects
-                eventManager.handleCursesEndOfTurn();
-                console.log('HP after curse effect:', store.player.hp);
-            },
-            // Test Act progression
-            testActProgression: () => {
-                console.log('Testing Act progression...');
-                console.log('Current Act:', store.currentAct);
-                
-                // Simulate act completion
-                mapManager.proceedToNextAct();
-                console.log('Proceeded to Act:', store.currentAct);
-            },
-            // Test Act transition screen directly
-            testActTransition: () => {
-                console.log('Testing Act transition screen...');
-                console.log('Current Act:', store.currentAct);
-                console.log('Act Name:', actions.getCurrentActName());
-                console.log('Act Description:', actions.getCurrentActDescription());
-                
-                store.gameState = 'ACT_TRANSITION';
-                console.log('Game state set to:', store.gameState);
-            },
-            // Skip to specific Act
-            skipToAct: (actNumber) => {
-                console.log(`Skipping to Act ${actNumber}...`);
-                store.currentAct = actNumber;
-                mapManager.generateBranchingMap();
-                store.gameState = 'MAP';
-                console.log(`Now in Act ${store.currentAct}`);
-                persistence.saveGame();
-            },
-            // Debug function to check store state
-            debugStore: () => {
-                console.log('=== STORE DEBUG ===');
-                console.log('Game State:', store.gameState);
-                console.log('Current Act:', store.currentAct);
-                console.log('Act Name:', actions.getCurrentActName());
-                console.log('Act Description:', actions.getCurrentActDescription());
-                console.log('Player HP:', store.player.hp, '/', store.player.maxHp);
-                console.log('Player Gold:', store.player.gold);
-                console.log('Deck Size:', store.deck.length);
-                console.log('=== END DEBUG ===');
-            },
-            // Force show Act transition with proper data
-            forceActTransition: (actNumber = 2) => {
-                console.log(`Forcing Act ${actNumber} transition...`);
-                store.currentAct = actNumber;
-                
-                // Apply rewards first to show real data
-                const oldHp = store.player.hp;
-                const oldGold = store.player.gold;
-                
-                // Simulate rewards
-                store.actRewards = {
-                    heal: Math.floor(store.player.maxHp * 0.75) - (store.player.maxHp - store.player.hp),
-                    gold: actNumber * 50,
-                    upgradedCard: 'Strike',
-                    removedCurse: store.deck.find(c => c.curse)?.name || null
-                };
-                
-                store.gameState = 'ACT_TRANSITION';
-                console.log('Transition forced with rewards:', store.actRewards);
-                
-                // Auto-hide after 10 seconds for testing
-                setTimeout(() => {
-                    if (store.gameState === 'ACT_TRANSITION') {
-                        store.gameState = 'MAP';
-                        console.log('Auto-hidden transition screen');
-                    }
-                }, 10000);
-            }, 
         };
 
         const mapLines = computed(() => {

@@ -11,6 +11,31 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Custom Styles -->
     <link rel="stylesheet" href="styles.css">
+    <style>
+        /* Thêm CSS cho ảnh chân dung nhân vật */
+        .character-card {
+            position: relative;
+            padding-top: 150px; /* Tạo không gian cho ảnh */
+            background-size: cover;
+        }
+
+        .character-portrait {
+            position: absolute;
+            top: -60px; /* Để ảnh nổi lên trên */
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 200px;
+            object-fit: contain;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.4));
+            transition: transform 0.3s ease;
+            pointer-events: none; /* Tránh ảnh chặn click vào card */
+        }
+
+        .character-card:hover .character-portrait {
+            transform: translateX(-50%) scale(1.05);
+        }
+    </style>
 </head>
 
 <body class="bg-gray-900 text-white font-sans overflow-hidden">
@@ -25,7 +50,10 @@
                 <div class="character-select-grid">
                     <div v-for="char in characters" :key="char.id" class="character-card"
                         :class="{ 'selected': store.selectedCharacterId === char.id }"
+                        :style="`background-image: url('${char.portrait}')`"
                         @click="store.selectedCharacterId = char.id">
+                        <!-- ADDED: Character Portrait Image -->
+                        <!-- <img :src="char.portrait" class="character-portrait" :alt="char.name"> --> 
                         <h2 class="text-3xl font-bold mb-2"
                             :class="{ 'text-green-300': store.selectedCharacterId === char.id }">{{ char.name }}</h2>
                         <p class="text-gray-300 mb-4 h-20">{{ char.description }}</p>
@@ -622,8 +650,171 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <!-- Victory Screen -->
+                            <div v-if="store.gameState === 'VICTORY'" class="text-center">
+                                <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>
+                                <p class="mb-4 text-xl">Bạn đã chinh phục toàn bộ {{
+                                    Object.keys(actions.getActConfig()).length }} Act!</p>
+                                <div class="victory-stats bg-gray-800 rounded-lg p-6 max-w-md mx-auto mb-6">
+                                    <h3 class="text-xl font-bold mb-4 text-yellow-400">Thống Kê Cuối Game</h3>
+                                    <div class="space-y-2 text-left">
+                                        <div class="flex justify-between">
+                                            <span>Act hoàn thành:</span>
+                                            <span class="text-green-400">{{ store.currentAct }}/3</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>HP còn lại:</span>
+                                            <span class="text-red-400">{{ store.player.hp }}/{{ store.player.maxHp
+                                                }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Vàng thu được:</span>
+                                            <span class="text-yellow-400">{{ store.player.gold }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Số lá bài:</span>
+                                            <span class="text-purple-400">{{ store.deck.length }}</span>
+                                        </div>
+                                        <div class="flex justify-between">
+                                            <span>Di vật sở hữu:</span>
+                                            <span class="text-orange-400">{{ store.relics.length }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button @click="actions.resetGame()"
+                                    class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
+                                    Lại</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Settings Button -->
+                    <button @click="store.ui.showSettings = true"
+                        class="absolute top-4 left-4 w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center z-40">
+                        ⚙️
+                    </button>
+
+                    <!-- Player Info Panel -->
+                    <div class="absolute top-4 right-4 z-40">
+                        <div
+                            class="player-info-panel bg-gray-800 bg-opacity-90 rounded-lg p-3 border border-gray-600 min-w-[200px]">
+                            <!-- Character Info -->
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-2">
+                                    <!-- UPDATED: Character Avatar Image -->
+                                    <div class="character-avatar w-8 h-8 bg-gray-700 rounded-full flex items-center justify-center text-lg overflow-hidden">
+                                        <img v-if="actions.getCharacterAvatarUrl()" :src="actions.getCharacterAvatarUrl()" class="w-full h-full object-contain shadow-2xl" alt="Avatar">
+                                        <span v-else>{{ actions.getCharacterIcon() }}</span>
+                                    </div>
+                                    <div>
+                                        <div class="text-sm font-bold text-white">{{ actions.getCharacterName() }}</div>
+                                        <div class="text-xs text-gray-400">{{ store.player.hp }}/{{ store.player.maxHp
+                                            }} HP</div>
+                                    </div>
+                                </div>
+                                <button @click="store.ui.showPlayerDetail = true"
+                                    class="player-info-button w-6 h-6 bg-blue-600 hover:bg-blue-500 rounded-full flex items-center justify-center text-xs font-bold text-white transition-all">
+                                    ℹ️
+                                </button>
+                            </div>
+
+                            <!-- Quick Stats -->
+                            <div class="flex items-center justify-between text-sm">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-yellow-400">💰</span>
+                                    <span class="text-white">{{ store.player.gold }}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-purple-400">🎴</span>
+                                    <span class="text-white">{{ store.deck.length }}</span>
+                                </div>
+                                <div class="flex items-center gap-1">
+                                    <span class="text-orange-400">🏺</span>
+                                    <span class="text-white">{{ store.relics.length }}</span>
+                                </div>
+                                <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
+                                    class="flex items-center gap-1">
+                                    <span class="text-blue-400">✨</span>
+                                    <span class="text-white">{{ store.activeBlessings.length }}</span>
+                                </div>
+                                <div v-if="store.deck.filter(c => actions.getCardData(c)?.curse).length > 0"
+                                    class="flex items-center gap-1">
+                                    <span class="text-red-400">💀</span>
+                                    <span class="text-white">{{ store.deck.filter(c =>
+                                        actions.getCardData(c)?.curse).length }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Player Detail Modal -->
+                    <div v-if="store.ui.showPlayerDetail"
+                        class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
+                        <div
+                            class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                            <div class="flex justify-between items-center mb-6">
+                                <h2 class="text-3xl font-bold text-white">Thông Tin Nhân Vật</h2>
+                                <button @click="store.ui.showPlayerDetail = false"
+                                    class="text-2xl hover:text-red-400 text-gray-400">✕</button>
+                            </div>
+
+                            <!-- Character Overview -->
+                            <div class="character-overview mb-6 p-4 bg-gray-700 rounded-lg">
+                                <div class="flex items-center gap-4 mb-4">
+                                    <!-- UPDATED: Large Character Avatar Image -->
+                                    <div class="character-avatar-large w-32 h-32 bg-gray-700 flex items-center justify-center text-3xl overflow-hidden">
+                                        <img v-if="actions.getCharacterAvatarUrl()" :src="actions.getCharacterAvatarUrl()" class="w-full h-full object-contain" alt="Avatar">
+                                        <span v-else>{{ actions.getCharacterIcon() }}</span>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-2xl font-bold text-white">{{ actions.getCharacterName() }}</h3>
+                                        <p class="text-gray-300">{{ actions.getCharacterDescription() }}</p>
+                                    </div>
+                                </div>
+
+                                <!-- Stats Grid -->
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div class="stat-item">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-red-500 text-xl">❤️</span>
+                                            <span class="font-bold text-white">Máu</span>
+                                        </div>
+                                        <div class="text-lg">{{ store.player.hp }} / {{ store.player.maxHp }}</div>
+                                        <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
+                                            <div class="bg-red-500 h-2 rounded-full transition-all"
+                                                :style="{ width: (store.player.hp / store.player.maxHp * 100) + '%' }">
                                             </div>
                                         </div>
+                                    </div>
+
+                                    <div class="stat-item">
+                                        <div class="flex items-center gap-2 mb-1">
+                                            <span class="text-yellow-400 text-xl">💰</span>
+                                            <span class="font-bold text-white">Vàng</span>
+                                        </div>
+                                        <div class="text-lg">{{ store.player.gold }}</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Active Blessings Section -->
+                            <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
+                                class="blessings-section mb-6">
+                                <h3 class="text-xl font-bold mb-3 text-blue-400">✨ Phước Lành ({{
+                                    store.activeBlessings.length }})</h3>
+                                <div class="grid grid-cols-2 gap-3">
+                                    <div v-for="blessing in store.activeBlessings" :key="blessing.id"
+                                        class="blessing-item bg-blue-900 rounded-lg p-3 text-center border border-blue-500 hover:bg-blue-800 transition-all">
+                                        <div class="text-2xl mb-1">{{ blessing.icon }}</div>
+                                        <div class="text-sm font-bold text-blue-300">{{ blessing.name }}</div>
+                                        <div class="text-xs text-blue-200 mt-1">{{ blessing.description }}</div>
+                                        <div class="text-xs text-yellow-400 mt-1 font-semibold">
+                                            Còn {{ blessing.remainingDuration }} trận
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
 
                             <!-- Active Curses Section -->
                             <div v-if="store.deck.filter(c => actions.getCardData(c)?.curse).length > 0"
@@ -644,429 +835,245 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
 
-                        <!-- Victory Screen -->
-                        <div v-if="store.gameState === 'VICTORY'" class="text-center">
-                            <h2 class="victory-text text-5xl font-bold mb-4 text-green-400">CHIẾN THẮNG!</h2>
-                            <p class="mb-4 text-xl">Bạn đã chinh phục toàn bộ {{
-                                Object.keys(actions.getActConfig()).length }} Act!</p>
-                            <div class="victory-stats bg-gray-800 rounded-lg p-6 max-w-md mx-auto mb-6">
-                                <h3 class="text-xl font-bold mb-4 text-yellow-400">Thống Kê Cuối Game</h3>
-                                <div class="space-y-2 text-left">
-                                    <div class="flex justify-between">
-                                        <span>Act hoàn thành:</span>
-                                        <span class="text-green-400">{{ store.currentAct }}/3</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span>HP còn lại:</span>
-                                        <span class="text-red-400">{{ store.player.hp }}/{{ store.player.maxHp
-                                            }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span>Vàng thu được:</span>
-                                        <span class="text-yellow-400">{{ store.player.gold }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span>Số lá bài:</span>
-                                        <span class="text-purple-400">{{ store.deck.length }}</span>
-                                    </div>
-                                    <div class="flex justify-between">
-                                        <span>Di vật sở hữu:</span>
-                                        <span class="text-orange-400">{{ store.relics.length }}</span>
+                            <!-- Relics Section -->
+                            <div class="relics-section mb-6">
+                                <h3 class="text-xl font-bold mb-3 text-orange-400">🏺 Di Vật ({{ store.relics.length }})
+                                </h3>
+                                <div class="grid grid-cols-3 gap-3">
+                                    <div v-for="relic in store.relics" :key="relic.id"
+                                        class="relic-item bg-gray-700 rounded-lg p-3 text-center hover:bg-gray-600 transition-all">
+                                        <div class="text-2xl mb-1">{{ relic.icon }}</div>
+                                        <div class="text-sm font-bold text-yellow-300">{{ relic.name }}</div>
+                                        <div class="text-xs text-gray-300 mt-1">{{ relic.description }}</div>
                                     </div>
                                 </div>
-                            </div>
-                            <button @click="actions.resetGame()"
-                                class="btn-primary px-6 py-3 bg-blue-600 hover:bg-blue-700 rounded-lg text-lg font-bold">Chơi
-                                Lại</button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Settings Button -->
-                <button @click="store.ui.showSettings = true"
-                    class="absolute top-4 left-4 w-10 h-10 bg-gray-700 hover:bg-gray-600 rounded-full flex items-center justify-center z-40">
-                    ⚙️
-                </button>
-
-                <!-- Player Info Panel -->
-                <div class="absolute top-4 right-4 z-40">
-                    <div
-                        class="player-info-panel bg-gray-800 bg-opacity-90 rounded-lg p-3 border border-gray-600 min-w-[200px]">
-                        <!-- Character Info -->
-                        <div class="flex items-center justify-between mb-2">
-                            <div class="flex items-center gap-2">
-                                <div
-                                    class="character-avatar w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-lg">
-                                    {{ actions.getCharacterIcon() }}
-                                </div>
-                                <div>
-                                    <div class="text-sm font-bold text-white">{{ actions.getCharacterName() }}</div>
-                                    <div class="text-xs text-gray-400">{{ store.player.hp }}/{{ store.player.maxHp
-                                        }} HP</div>
-                                </div>
-                            </div>
-                            <button @click="store.ui.showPlayerDetail = true"
-                                class="player-info-button w-6 h-6 bg-blue-600 hover:bg-blue-500 rounded-full flex items-center justify-center text-xs font-bold text-white transition-all">
-                                ℹ️
-                            </button>
-                        </div>
-
-                        <!-- Quick Stats -->
-                        <div class="flex items-center justify-between text-sm">
-                            <div class="flex items-center gap-1">
-                                <span class="text-yellow-400">💰</span>
-                                <span class="text-white">{{ store.player.gold }}</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <span class="text-purple-400">🎴</span>
-                                <span class="text-white">{{ store.deck.length }}</span>
-                            </div>
-                            <div class="flex items-center gap-1">
-                                <span class="text-orange-400">🏺</span>
-                                <span class="text-white">{{ store.relics.length }}</span>
-                            </div>
-                            <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
-                                class="flex items-center gap-1">
-                                <span class="text-blue-400">✨</span>
-                                <span class="text-white">{{ store.activeBlessings.length }}</span>
-                            </div>
-                            <div v-if="store.deck.filter(c => actions.getCardData(c)?.curse).length > 0"
-                                class="flex items-center gap-1">
-                                <span class="text-red-400">💀</span>
-                                <span class="text-white">{{ store.deck.filter(c =>
-                                    actions.getCardData(c)?.curse).length }}</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Player Detail Modal -->
-                <div v-if="store.ui.showPlayerDetail"
-                    class="absolute inset-0 bg-black bg-opacity-60 backdrop-blur-sm flex items-center justify-center z-50">
-                    <div
-                        class="bg-gray-800 rounded-2xl p-6 border-2 border-gray-600 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-                        <div class="flex justify-between items-center mb-6">
-                            <h2 class="text-3xl font-bold text-white">Thông Tin Nhân Vật</h2>
-                            <button @click="store.ui.showPlayerDetail = false"
-                                class="text-2xl hover:text-red-400 text-gray-400">✕</button>
-                        </div>
-
-                        <!-- Character Overview -->
-                        <div class="character-overview mb-6 p-4 bg-gray-700 rounded-lg">
-                            <div class="flex items-center gap-4 mb-4">
-                                <div
-                                    class="character-avatar-large w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center text-3xl">
-                                    {{ actions.getCharacterIcon() }}
-                                </div>
-                                <div>
-                                    <h3 class="text-2xl font-bold text-white">{{ actions.getCharacterName() }}</h3>
-                                    <p class="text-gray-300">{{ actions.getCharacterDescription() }}</p>
+                                <div v-if="store.relics.length === 0" class="text-gray-400 text-center py-4">
+                                    Chưa có di vật nào
                                 </div>
                             </div>
 
-                            <!-- Stats Grid -->
-                            <div class="grid grid-cols-2 gap-4">
-                                <div class="stat-item">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <span class="text-red-500 text-xl">❤️</span>
-                                        <span class="font-bold text-white">Máu</span>
-                                    </div>
-                                    <div class="text-lg">{{ store.player.hp }} / {{ store.player.maxHp }}</div>
-                                    <div class="w-full bg-gray-600 rounded-full h-2 mt-1">
-                                        <div class="bg-red-500 h-2 rounded-full transition-all"
-                                            :style="{ width: (store.player.hp / store.player.maxHp * 100) + '%' }">
+                            <!-- Deck Section -->
+                            <div class="deck-section">
+                                <h3 class="text-xl font-bold mb-3 text-purple-400">🎴 Bộ Bài ({{ store.deck.length }})
+                                </h3>
+                                <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto">
+                                    <div v-for="card in store.deck" :key="card.uuid"
+                                        class="deck-card bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition-all cursor-pointer"
+                                        @click="actions.showCardDetail(card)">
+                                        <div class="flex justify-between items-start mb-1">
+                                            <span class="font-bold text-sm" :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-5 h-5 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="text-xs text-center" :class="{'text-green-300': card.isUpgraded}">
+                                            {{ actions.getCardData(card).description }}
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400 mt-1">
+                                            {{ actions.getCardData(card).type }}
                                         </div>
                                     </div>
                                 </div>
-
-                                <div class="stat-item">
-                                    <div class="flex items-center gap-2 mb-1">
-                                        <span class="text-yellow-400 text-xl">💰</span>
-                                        <span class="font-bold text-white">Vàng</span>
-                                    </div>
-                                    <div class="text-lg">{{ store.player.gold }}</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Active Blessings Section -->
-                        <div v-if="store.activeBlessings && store.activeBlessings.length > 0"
-                            class="blessings-section mb-6">
-                            <h3 class="text-xl font-bold mb-3 text-blue-400">✨ Phước Lành ({{
-                                store.activeBlessings.length }})</h3>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div v-for="blessing in store.activeBlessings" :key="blessing.id"
-                                    class="blessing-item bg-blue-900 rounded-lg p-3 text-center border border-blue-500 hover:bg-blue-800 transition-all">
-                                    <div class="text-2xl mb-1">{{ blessing.icon }}</div>
-                                    <div class="text-sm font-bold text-blue-300">{{ blessing.name }}</div>
-                                    <div class="text-xs text-blue-200 mt-1">{{ blessing.description }}</div>
-                                    <div class="text-xs text-yellow-400 mt-1 font-semibold">
-                                        Còn {{ blessing.remainingDuration }} trận
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Active Curses Section -->
-                        <div v-if="store.deck.filter(c => actions.getCardData(c)?.curse).length > 0"
-                            class="curses-section mb-6">
-                            <h3 class="text-xl font-bold mb-3 text-red-400">💀 Lời Nguyền ({{
-                                store.deck.filter(c => actions.getCardData(c)?.curse).length }})</h3>
-                            <div class="grid grid-cols-2 gap-3">
-                                <div v-for="curse in store.deck.filter(c => actions.getCardData(c)?.curse)"
-                                    :key="curse.uuid"
-                                    class="curse-item bg-red-900 rounded-lg p-3 text-center border border-red-500 hover:bg-red-800 transition-all">
-                                    <div class="text-2xl mb-1">💀</div>
-                                    <div class="text-sm font-bold text-red-300">{{ actions.getCardData(curse).name
-                                        }}</div>
-                                    <div class="text-xs text-red-200 mt-1">{{ actions.getCardData(curse).description
-                                        }}</div>
-                                    <div class="text-xs text-gray-400 mt-1">{{ actions.getCardData(curse).type }}
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Relics Section -->
-                        <div class="relics-section mb-6">
-                            <h3 class="text-xl font-bold mb-3 text-orange-400">🏺 Di Vật ({{ store.relics.length }})
-                            </h3>
-                            <div class="grid grid-cols-3 gap-3">
-                                <div v-for="relic in store.relics" :key="relic.id"
-                                    class="relic-item bg-gray-700 rounded-lg p-3 text-center hover:bg-gray-600 transition-all">
-                                    <div class="text-2xl mb-1">{{ relic.icon }}</div>
-                                    <div class="text-sm font-bold text-yellow-300">{{ relic.name }}</div>
-                                    <div class="text-xs text-gray-300 mt-1">{{ relic.description }}</div>
-                                </div>
-                            </div>
-                            <div v-if="store.relics.length === 0" class="text-gray-400 text-center py-4">
-                                Chưa có di vật nào
-                            </div>
-                        </div>
-
-                        <!-- Deck Section -->
-                        <div class="deck-section">
-                            <h3 class="text-xl font-bold mb-3 text-purple-400">🎴 Bộ Bài ({{ store.deck.length }})
-                            </h3>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-3 max-h-60 overflow-y-auto">
-                                <div v-for="card in store.deck" :key="card.uuid"
-                                    class="deck-card bg-gray-700 rounded-lg p-2 hover:bg-gray-600 transition-all cursor-pointer"
-                                    @click="actions.showCardDetail(card)">
-                                    <div class="flex justify-between items-start mb-1">
-                                        <span class="font-bold text-sm" :class="{'text-green-400': card.isUpgraded}">
-                                            {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                        </span>
-                                        <span
-                                            class="w-5 h-5 flex items-center justify-center bg-blue-500 rounded-full font-bold text-white text-xs">
-                                            {{ actions.getCardData(card).cost }}
-                                        </span>
-                                    </div>
-                                    <div class="text-xs text-center" :class="{'text-green-300': card.isUpgraded}">
-                                        {{ actions.getCardData(card).description }}
-                                    </div>
-                                    <div class="text-xs text-center text-gray-400 mt-1">
-                                        {{ actions.getCardData(card).type }}
-                                    </div>
-                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
 
-                <!-- Main Game Area -->
-                <div v-if="store.gameState === 'MAP'" class="w-full h-full flex flex-col items-center justify-center">
-                    <div
-                        class="absolute top-4 right-4 text-2xl font-bold text-yellow-400 bg-gray-800 px-4 py-2 rounded-lg">
-                        💰 {{ store.player.gold }}
-                    </div>
-                    <h1 class="text-4xl font-bold mb-4">Hành Trình</h1>
-                    <div class="w-full max-w-5xl h-full max-h-[85vh] border border-gray-700 rounded-lg bg-gray-800/50 overflow-auto map-container"
-                        ref="mapContainer">
-                        <div class="flex flex-col items-center p-2">
-                            <svg :width="mapConfig.width" :height="mapHeight"
-                                :viewBox="`0 0 ${mapConfig.width} ${mapHeight}`" class="map-svg"
-                                preserveAspectRatio="xMidYMid meet">
-                                <!-- Draw connection lines -->
-                                <g>
-                                    <line v-for="line in mapLines" :key="line.key" :x1="line.x1" :y1="line.y1"
-                                        :x2="line.x2" :y2="line.y2" class="map-line"
-                                        :stroke="line.cleared ? '#f59e0b' : line.reachable ? '#3b82f6' : '#4b5563'"
-                                        :stroke-width="line.cleared ? '6' : line.reachable ? '4' : '2'"
-                                        :stroke-dasharray="line.reachable && !line.cleared ? '5,5' : 'none'" />
-                                </g>
+                    <!-- Main Game Area -->
+                    <div v-if="store.gameState === 'MAP'" class="w-full h-full flex flex-col items-center justify-center">
+                        <div
+                            class="absolute top-4 right-4 text-2xl font-bold text-yellow-400 bg-gray-800 px-4 py-2 rounded-lg">
+                            💰 {{ store.player.gold }}
+                        </div>
+                        <h1 class="text-4xl font-bold mb-4">Hành Trình</h1>
+                        <div class="w-full max-w-5xl h-full max-h-[85vh] border border-gray-700 rounded-lg bg-gray-800/50 overflow-auto map-container"
+                            ref="mapContainer">
+                            <div class="flex flex-col items-center p-2">
+                                <svg :width="mapConfig.width" :height="mapHeight"
+                                    :viewBox="`0 0 ${mapConfig.width} ${mapHeight}`" class="map-svg"
+                                    preserveAspectRatio="xMidYMid meet">
+                                    <!-- Draw connection lines -->
+                                    <g>
+                                        <line v-for="line in mapLines" :key="line.key" :x1="line.x1" :y1="line.y1"
+                                            :x2="line.x2" :y2="line.y2" class="map-line"
+                                            :stroke="line.cleared ? '#f59e0b' : line.reachable ? '#3b82f6' : '#4b5563'"
+                                            :stroke-width="line.cleared ? '6' : line.reachable ? '4' : '2'"
+                                            :stroke-dasharray="line.reachable && !line.cleared ? '5,5' : 'none'" />
+                                    </g>
 
-                                <!-- Draw floor indicators -->
-                                <g v-for="(floor, floorIndex) in store.map" :key="`floor-${floorIndex}`">
-                                    <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator" text-anchor="start">
-                                        Tầng {{ floorIndex + 1 }}
-                                    </text>
-                                </g>
-
-                                <!-- Draw nodes -->
-                                <g v-for="(floor, floorIndex) in store.map" :key="floorIndex">
-                                    <g v-for="node in floor" :key="node.id" @click="actions.startEncounter(node)"
-                                        class="map-node" :class="{
-                                   'cleared': actions.isNodeCleared(node),
-                                   'current': actions.isCurrentNode(node),
-                                   'reachable': actions.isNodeReachable(node),
-                                   'locked': !actions.isNodeCleared(node) && !actions.isCurrentNode(node) && !actions.isNodeReachable(node)
-                               }">
-                                        <circle class="map-node-circle" :cx="node.x" :cy="node.y"
-                                            :r="mapConfig.nodeRadius" stroke-width="3" />
-                                        <text :x="node.x" :y="node.y" font-size="24" text-anchor="middle" dy=".3em"
-                                            fill="white">
-                                            {{ actions.getNodeIcon(node.type) }}
+                                    <!-- Draw floor indicators -->
+                                    <g v-for="(floor, floorIndex) in store.map" :key="`floor-${floorIndex}`">
+                                        <text :x="20" :y="floor[0].y + 5" class="map-floor-indicator" text-anchor="start">
+                                            Tầng {{ floorIndex + 1 }}
                                         </text>
                                     </g>
-                                </g>
-                            </svg>
-                        </div>
-                    </div>
-                </div>
 
-                <!-- Targeting Cursor -->
-                <div v-if="store.targeting.active" class="targeting-cursor"
-                    :style="{ left: store.targeting.x + 'px', top: store.targeting.y + 'px' }"></div>
-
-                <!-- Combat UI -->
-                <div v-if="store.gameState === 'COMBAT'" class="combat-container"
-                    @mousemove="actions.updateTargetingCursor">
-
-                    <!-- Enemy Area -->
-                    <div class="enemy-area">
-                        <div v-for="enemy in store.enemies" :key="enemy.uuid" class="enemy-display"
-                            :class="{'targeted': store.targeting.active}" @click="actions.targetEnemy(enemy)"
-                            :ref="`enemy-${enemy.uuid}`">
-
-                            <img :src="enemy.image" class="enemy-art" :alt="enemy.name">
-
-                            <div class="hp-bar-container">
-                                <div class="hp-bar" :style="{ width: (enemy.hp / enemy.maxHp * 100) + '%' }"></div>
-                                <div class="hp-bar-text">{{ enemy.hp }} / {{ enemy.maxHp }}</div>
-                            </div>
-
-                            <div v-if="enemy.block > 0" class="mt-1 text-lg text-blue-300 font-bold block-gain">🛡️
-                                {{
-                                enemy.block }}</div>
-
-                            <div class="flex justify-center gap-2 mt-1 h-8">
-                                <div v-for="status in enemy.statuses" :key="status.id"
-                                    class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
-                                    :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
-                                    :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
-                                    {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{ status.amount >
-                                    1 ?
-                                    status.amount : '' }}
-                                </div>
-                            </div>
-
-                            <div
-                                class="mt-2 p-2 bg-black bg-opacity-60 rounded-lg text-amber-300 text-md min-h-[40px] flex items-center justify-center border border-gray-600">
-                                {{ actions.getEnemyIntentText(enemy) }}
+                                    <!-- Draw nodes -->
+                                    <g v-for="(floor, floorIndex) in store.map" :key="floorIndex">
+                                        <g v-for="node in floor" :key="node.id" @click="actions.startEncounter(node)"
+                                            class="map-node" :class="{
+                                       'cleared': actions.isNodeCleared(node),
+                                       'current': actions.isCurrentNode(node),
+                                       'reachable': actions.isNodeReachable(node),
+                                       'locked': !actions.isNodeCleared(node) && !actions.isCurrentNode(node) && !actions.isNodeReachable(node)
+                                   }">
+                                            <circle class="map-node-circle" :cx="node.x" :cy="node.y"
+                                                :r="mapConfig.nodeRadius" stroke-width="3" />
+                                            <text :x="node.x" :y="node.y" font-size="24" text-anchor="middle" dy=".3em"
+                                                fill="white">
+                                                {{ actions.getNodeIcon(node.type) }}
+                                            </text>
+                                        </g>
+                                    </g>
+                                </svg>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Player Area -->
-                    <div class="player-area">
-                        <div class="player-dashboard">
-                            <div class="player-stats">
-                                <!-- HP -->
-                                <div class="flex items-center gap-2">
-                                    <span class="text-red-500 text-2xl font-black">❤️</span>
-                                    <span class="text-xl font-bold">{{ store.player.hp }} / {{ store.player.maxHp
-                                        }}</span>
+                    <!-- Targeting Cursor -->
+                    <div v-if="store.targeting.active" class="targeting-cursor"
+                        :style="{ left: store.targeting.x + 'px', top: store.targeting.y + 'px' }"></div>
+
+                    <!-- Combat UI -->
+                    <div v-if="store.gameState === 'COMBAT'" class="combat-container"
+                        @mousemove="actions.updateTargetingCursor">
+
+                        <!-- Enemy Area -->
+                        <div class="enemy-area">
+                            <div v-for="enemy in store.enemies" :key="enemy.uuid" class="enemy-display"
+                                :class="{'targeted': store.targeting.active}" @click="actions.targetEnemy(enemy)"
+                                :ref="`enemy-${enemy.uuid}`">
+
+                                <img :src="enemy.image" class="enemy-art" :alt="enemy.name">
+
+                                <div class="hp-bar-container">
+                                    <div class="hp-bar" :style="{ width: (enemy.hp / enemy.maxHp * 100) + '%' }"></div>
+                                    <div class="hp-bar-text">{{ enemy.hp }} / {{ enemy.maxHp }}</div>
                                 </div>
-                                <!-- Block -->
-                                <div v-if="store.player.block > 0" class="flex items-center gap-2 block-gain">
-                                    <span class="text-blue-400 text-2xl font-black">🛡️</span>
-                                    <span class="text-xl font-bold text-blue-300">{{ store.player.block }}</span>
-                                </div>
-                                <!-- Energy -->
-                                <div class="flex items-center gap-2 energy-orb">
-                                    <span class="text-yellow-400 text-2xl font-black">⚡</span>
-                                    <span class="text-xl font-bold">{{ store.player.energy }} / {{
-                                        store.player.maxEnergy
-                                        }}</span>
-                                </div>
-                                <!-- Statuses -->
-                                <div class="flex gap-2">
-                                    <div v-for="status in store.player.statuses" :key="status.id"
+
+                                <div v-if="enemy.block > 0" class="mt-1 text-lg text-blue-300 font-bold block-gain">🛡️
+                                    {{
+                                    enemy.block }}</div>
+
+                                <div class="flex justify-center gap-2 mt-1 h-8">
+                                    <div v-for="status in enemy.statuses" :key="status.id"
                                         class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
                                         :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
                                         :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
-                                        {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{
-                                        status.amount > 1 ?
+                                        {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{ status.amount >
+                                        1 ?
                                         status.amount : '' }}
                                     </div>
                                 </div>
-                            </div>
 
-                            <div class="player-piles">
-                                <!-- Piles -->
-                                <button @click="actions.viewPile('draw')"
-                                    class="text-center hover:scale-110 transition-transform">
-                                    <div class="text-sm text-gray-300">Rút</div>
-                                    <div class="text-lg font-bold">{{ store.drawPile.length }}</div>
-                                </button>
-                                <button @click="actions.viewPile('discard')"
-                                    class="text-center hover:scale-110 transition-transform">
-                                    <div class="text-sm text-gray-300">Bỏ</div>
-                                    <div class="text-lg font-bold">{{ store.discardPile.length }}</div>
-                                </button>
-                                <!-- End Turn Button -->
-                                <button @click="actions.endPlayerTurn()"
-                                    class="btn-primary px-8 py-4 bg-red-700 hover:bg-red-600 rounded-lg text-xl font-bold border-2 border-red-500 shadow-lg"
-                                    :disabled="store.turnState !== 'PLAYER_TURN'">
-                                    Kết thúc lượt
-                                </button>
+                                <div
+                                    class="mt-2 p-2 bg-black bg-opacity-60 rounded-lg text-amber-300 text-md min-h-[40px] flex items-center justify-center border border-gray-600">
+                                    {{ actions.getEnemyIntentText(enemy) }}
+                                </div>
                             </div>
                         </div>
 
-                        <div class="hand-container">
-                            <div v-for="(card, index) in store.hand" :key="card.uuid"
-                                @click="actions.playCard(card, index)" class="card rounded-lg shadow-lg cursor-pointer"
-                                :class="[
-                                        actions.canPlay(card) ? 'can-play' : 'cannot-play',
-                                        actions.getCardData(card)?.curse ? 'curse border-red-500 bg-red-900' : '',
-                                        actions.getCardData(card)?.unplayable ? 'opacity-60' : ''
-                                    ]" :ref="`card-${card.uuid}`"
-                                :style="actions.getCardStyle(index, store.hand.length)">
-
-                                <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
-
-                                <div class="card-content">
-                                    <button @click.stop="actions.showCardDetail(card)"
-                                        class="card-info-button">i</button>
-                                    <div class="flex justify-between items-start">
-                                        <span class="font-bold text-sm ml-6"
-                                            :class="{'text-green-400': card.isUpgraded}">
-                                            {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
-                                        </span>
-                                        <span
-                                            class="w-6 h-6 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xs border-2 border-blue-400">
-                                            {{ actions.getCardData(card).cost }}
-                                        </span>
+                        <!-- Player Area -->
+                        <div class="player-area">
+                            <div class="player-dashboard">
+                                <div class="player-stats">
+                                    <!-- HP -->
+                                    <div class="flex items-center gap-2">
+                                        <span class="text-red-500 text-2xl font-black">❤️</span>
+                                        <span class="text-xl font-bold">{{ store.player.hp }} / {{ store.player.maxHp
+                                            }}</span>
                                     </div>
-                                    <div class="flex-grow flex items-center justify-center">
-                                        <div class="text-xs text-center px-1"
-                                            :class="{'text-green-300': card.isUpgraded}">
-                                            {{ actions.getCardData(card).description }}
+                                    <!-- Block -->
+                                    <div v-if="store.player.block > 0" class="flex items-center gap-2 block-gain">
+                                        <span class="text-blue-400 text-2xl font-black">🛡️</span>
+                                        <span class="text-xl font-bold text-blue-300">{{ store.player.block }}</span>
+                                    </div>
+                                    <!-- Energy -->
+                                    <div class="flex items-center gap-2 energy-orb">
+                                        <span class="text-yellow-400 text-2xl font-black">⚡</span>
+                                        <span class="text-xl font-bold">{{ store.player.energy }} / {{
+                                            store.player.maxEnergy
+                                            }}</span>
+                                    </div>
+                                    <!-- Statuses -->
+                                    <div class="flex gap-2">
+                                        <div v-for="status in store.player.statuses" :key="status.id"
+                                            class="status-icon w-8 h-8 rounded-full flex items-center justify-center font-bold border-2"
+                                            :class="statusInfo[status.id] ? statusInfo[status.id].color : 'bg-gray-500 border-gray-300'"
+                                            :title="statusInfo[status.id] ? (statusInfo[status.id].name + ': ' + statusInfo[status.id].description) : 'Unknown Status'">
+                                            {{ statusInfo[status.id] ? statusInfo[status.id].icon : '?' }}{{
+                                            status.amount > 1 ?
+                                            status.amount : '' }}
                                         </div>
                                     </div>
-                                    <div class="text-xs text-center text-gray-400 font-semibold">{{
-                                        actions.getCardData(card).type }}</div>
+                                </div>
+
+                                <div class="player-piles">
+                                    <!-- Piles -->
+                                    <button @click="actions.viewPile('draw')"
+                                        class="text-center hover:scale-110 transition-transform">
+                                        <div class="text-sm text-gray-300">Rút</div>
+                                        <div class="text-lg font-bold">{{ store.drawPile.length }}</div>
+                                    </button>
+                                    <button @click="actions.viewPile('discard')"
+                                        class="text-center hover:scale-110 transition-transform">
+                                        <div class="text-sm text-gray-300">Bỏ</div>
+                                        <div class="text-lg font-bold">{{ store.discardPile.length }}</div>
+                                    </button>
+                                    <!-- End Turn Button -->
+                                    <button @click="actions.endPlayerTurn()"
+                                        class="btn-primary px-8 py-4 bg-red-700 hover:bg-red-600 rounded-lg text-xl font-bold border-2 border-red-500 shadow-lg"
+                                        :disabled="store.turnState !== 'PLAYER_TURN'">
+                                        Kết thúc lượt
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="hand-container">
+                                <div v-for="(card, index) in store.hand" :key="card.uuid"
+                                    @click="actions.playCard(card, index)" class="card rounded-lg shadow-lg cursor-pointer"
+                                    :class="[
+                                            actions.canPlay(card) ? 'can-play' : 'cannot-play',
+                                            actions.getCardData(card)?.curse ? 'curse border-red-500 bg-red-900' : '',
+                                            actions.getCardData(card)?.unplayable ? 'opacity-60' : ''
+                                        ]" :ref="`card-${card.uuid}`"
+                                    :style="actions.getCardStyle(index, store.hand.length)">
+
+                                    <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">
+
+                                    <div class="card-content">
+                                        <button @click.stop="actions.showCardDetail(card)"
+                                            class="card-info-button">i</button>
+                                        <div class="flex justify-between items-start">
+                                            <span class="font-bold text-sm ml-6"
+                                                :class="{'text-green-400': card.isUpgraded}">
+                                                {{ actions.getCardData(card).name }}{{ card.isUpgraded ? '+' : '' }}
+                                            </span>
+                                            <span
+                                                class="w-6 h-6 flex items-center justify-center bg-blue-600 rounded-full font-bold text-white text-xs border-2 border-blue-400">
+                                                {{ actions.getCardData(card).cost }}
+                                            </span>
+                                        </div>
+                                        <div class="flex-grow flex items-center justify-center">
+                                            <div class="text-xs text-center px-1"
+                                                :class="{'text-green-300': card.isUpgraded}">
+                                                {{ actions.getCardData(card).description }}
+                                            </div>
+                                        </div>
+                                        <div class="text-xs text-center text-gray-400 font-semibold">{{
+                                            actions.getCardData(card).type }}</div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
-        </div>
-        </template>
+            </template>
 
-    </div>
+        </div>
     </div>
     <!-- Load Game Logic -->
     <script src="js/app.js" type="module"></script>

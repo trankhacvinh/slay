@@ -371,6 +371,10 @@ body {
     opacity: 0.5;
 }
 
+.map-node.reachable{
+    cursor: pointer;
+}
+
 .map-floor-indicator {
     font-size: 12px;
     fill: #9ca3af; /* gray-400 */
@@ -583,9 +587,9 @@ body {
     transform: scale(1.1);
 }
 
-.character-avatar, .character-avatar-large {
-    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+.character-avatar {
+     /* background: linear-gradient(135deg, #3b82f6, #1d4ed8); */
+    box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3); 
 }
 
 .stat-item {
