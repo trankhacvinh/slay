@@ -456,23 +456,7 @@ createApp({
                         console.log('Auto-hidden transition screen');
                     }
                 }, 10000);
-            },
-            // Test rewards application
-            testActRewards: () => {
-                console.log('Testing Act rewards...');
-                console.log('Before rewards:');
-                console.log('HP:', store.player.hp, '/', store.player.maxHp);
-                console.log('Gold:', store.player.gold);
-                console.log('Deck size:', store.deck.length);
-                
-                // Apply rewards manually for testing
-                mapManager.applyActProgressionRewards();
-                
-                console.log('After rewards:');
-                console.log('HP:', store.player.hp, '/', store.player.maxHp);
-                console.log('Gold:', store.player.gold);
-                console.log('Rewards data:', store.actRewards);
-            }
+            }, 
         };
 
         const mapLines = computed(() => {

@@ -188,7 +188,7 @@ export const MAP_CONFIG = {
     width: 900,
     height: 1000, // Base height, will be adjusted dynamically
     floors: 15, // Will be overridden by ACT_CONFIG
-    nodesPerFloor: [2, 4],
+    nodesPerFloor: [3, 4],
     xPadding: 100,
     yPadding: 60,
     nodeRadius: 25,
