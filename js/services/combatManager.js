@@ -8,6 +8,9 @@ import { store } from '../store.js';
 import { CARD_DATA, ENEMY_DATA, RELIC_DATA } from '../gameData.js';
 import { getRandomInt, shuffleArray } from './utility.js';
 import { soundManager } from './soundManager.js';
+import { particleSystem } from './particleSystem.js';
+import { screenShake } from './screenShake.js';
+import { cardAnimations } from './cardAnimations.js';
 // *** FINAL UPDATE: Import các hàm xử lý hiệu ứng đầu lượt ***
 import { 
     handleCursesEndOfTurn, 
@@ -88,6 +91,13 @@ function applyEffect(effect, primaryTarget, cardInstance) {
             store.player.block += blockAmount;
             showEffectNumber(store.player, blockAmount, 'block');
             soundManager.play('block');
+            
+            // Add block impact animation
+            const playerElement = document.querySelector('.player-stats');
+            if (playerElement) {
+                playerElement.classList.add('block-impact');
+                setTimeout(() => playerElement.classList.remove('block-impact'), 400);
+            }
             break;
 
         case 'DRAW':
@@ -104,6 +114,7 @@ function applyEffect(effect, primaryTarget, cardInstance) {
 
         case 'APPLY_STATUS_SELF':
             applyStatus(store.player, effect.status, effect.value, effect.duration, effect.temporary);
+            soundManager.play('statusApply');
             break;
             
         case 'ADD_CURSE_TO_DECK':
@@ -112,6 +123,13 @@ function applyEffect(effect, primaryTarget, cardInstance) {
         
         case 'GAIN_ENERGY':
             store.player.energy += effect.value;
+            soundManager.play('energyGain');
+            
+            // Add energy pulse animation
+            const energyElement = document.querySelector('.energy-orb');
+            if (energyElement) {
+                cardAnimations.pulseEnergyOrb(energyElement);
+            }
             break;
         
         case 'LOSE_HP':
@@ -251,8 +269,31 @@ function showEffectNumber(target, amount, type) {
     const x = rect.left + rect.width / 2;
     const y = isPlayer ? rect.top + rect.height / 2 : rect.top;
 
-    const newNumber = { id: crypto.randomUUID(), amount: Math.abs(amount), type, x, y };
+    // Enhanced particle effects
+    if (type === 'damage') {
+        particleSystem.createDamageEffect(x, y, amount);
+        if (amount >= 15) {
+            screenShake.heavyShake();
+            soundManager.playHeavyDamage();
+        } else if (amount >= 10) {
+            screenShake.lightShake();
+        }
+    } else if (type === 'heal') {
+        particleSystem.createHealEffect(x, y);
+    } else if (type === 'block') {
+        particleSystem.createBlockEffect(x, y);
+    }
+
+    const newNumber = { 
+        id: crypto.randomUUID(), 
+        amount: Math.abs(amount), 
+        type, 
+        x, 
+        y,
+        isCritical: amount >= 20 // Mark as critical for special styling
+    };
     store.ui.floatingNumbers.push(newNumber);
+    
     setTimeout(() => {
         const index = store.ui.floatingNumbers.findIndex(n => n.id === newNumber.id);
         if (index > -1) store.ui.floatingNumbers.splice(index, 1);
@@ -293,6 +334,11 @@ export function setupCombat(enemyId) {
     if (store.relics.some(r => r.id === 'ANCHOR')) store.player.block += 10;
     
     applyBlessingsOnCombatStart();
+    
+    // Enhanced combat start effects
+    soundManager.play('combatStart');
+    screenShake.init(); // Initialize screen shake system
+    
     startPlayerTurn();
 }
 
@@ -303,6 +349,10 @@ function startPlayerTurn() {
     store.turnState = 'PLAYER_TURN';
     store.player.energy = store.player.maxEnergy;
     store.player.block = 0;
+
+    // Enhanced turn start effects
+    soundManager.play('turnStart');
+    soundManager.updateCombatTension(store.player.hp, store.player.maxHp);
 
     // *** FINAL UPDATE: Xử lý hiệu ứng đầu lượt ***
     handleCursesOnTurnStart();
@@ -471,13 +521,29 @@ export function canPlay(cardInstance) {
  */
 export function playCard(cardInstance, index) {
     if (!canPlay(cardInstance)) return;
-    soundManager.play('cardPlay');
+    
+    // Enhanced card play effects
+    soundManager.playCardSequence();
+    
     const cardData = getCardData(cardInstance);
     if (cardData.target === 'SINGLE' && store.enemies.length > 1) {
         store.targeting = { active: true, card: cardInstance, cardIndex: index, x: 0, y: 0 };
     } else {
         const target = (cardData.target === 'SELF' || !store.enemies.length) ? store.player : store.enemies[0];
-        executeCard(cardInstance, index, target);
+        
+        // Add card play animation
+        const cardElement = document.querySelector(`[data-card-uuid="${cardInstance.uuid}"]`);
+        const targetElement = target === store.player 
+            ? document.querySelector('.player-stats')
+            : document.querySelector(`[ref="enemy-${target.uuid}"]`);
+            
+        if (cardElement && targetElement) {
+            cardAnimations.playCardAnimation(cardElement, targetElement, () => {
+                executeCard(cardInstance, index, target);
+            });
+        } else {
+            executeCard(cardInstance, index, target);
+        }
     }
 }
 

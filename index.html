@@ -77,9 +77,13 @@
                     <!-- Floating Damage/Heal Numbers (Managed by Vue) -->
                     <transition-group name="effect-number" tag="div">
                         <div v-for="num in store.ui.floatingNumbers" :key="num.id"
-                            :class="num.type === 'heal' ? 'heal-number' : 'damage-number'"
+                            :class="[
+                                num.type === 'heal' ? 'heal-number' : 'damage-number',
+                                num.type === 'block' ? 'block-number' : '',
+                                num.isCritical ? 'critical-hit' : ''
+                            ]"
                             :style="{ left: num.x + 'px', top: num.y + 'px' }">
-                            {{ num.type === 'heal' ? '+' : '' }}{{ num.amount }}
+                            {{ num.type === 'heal' ? '+' : '' }}{{ num.type === 'block' ? '🛡️' : '' }}{{ num.amount }}
                         </div>
                     </transition-group>
 
@@ -983,8 +987,10 @@
                                     <!-- HP -->
                                     <div class="flex items-center gap-2">
                                         <span class="text-red-500 text-2xl font-black">❤️</span>
-                                        <span class="text-xl font-bold">{{ store.player.hp }} / {{ store.player.maxHp
-                                            }}</span>
+                                        <span class="text-xl font-bold" 
+                                              :class="{ 'low-hp-warning': store.player.hp / store.player.maxHp <= 0.3 }">
+                                            {{ store.player.hp }} / {{ store.player.maxHp }}
+                                        </span>
                                     </div>
                                     <!-- Block -->
                                     <div v-if="store.player.block > 0" class="flex items-center gap-2 block-gain">
@@ -1034,12 +1040,16 @@
 
                             <div class="hand-container">
                                 <div v-for="(card, index) in store.hand" :key="card.uuid"
-                                    @click="actions.playCard(card, index)" class="card rounded-lg shadow-lg cursor-pointer"
+                                    @click="actions.playCard(card, index)" 
+                                    @mouseenter="actions.onCardHover(card)"
+                                    class="card rounded-lg shadow-lg cursor-pointer"
                                     :class="[
-                                            actions.canPlay(card) ? 'can-play' : 'cannot-play',
+                                            actions.canPlay(card) ? 'can-play card-playable-glow' : 'cannot-play',
                                             actions.getCardData(card)?.curse ? 'curse border-red-500 bg-red-900' : '',
                                             actions.getCardData(card)?.unplayable ? 'opacity-60' : ''
-                                        ]" :ref="`card-${card.uuid}`"
+                                        ]" 
+                                    :ref="`card-${card.uuid}`"
+                                    :data-card-uuid="card.uuid"
                                     :style="actions.getCardStyle(index, store.hand.length)">
 
                                     <img :src="actions.getCardData(card).image" class="card-art" alt="Card Art">

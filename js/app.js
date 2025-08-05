@@ -12,6 +12,9 @@ import { store, resetStore } from './store.js';
 import { CARD_DATA, RELIC_DATA, STATUS_INFO_DATA, MAP_CONFIG, CHARACTER_DATA } from './gameData.js';
 import { deepCopy } from './services/utility.js';
 import { soundManager } from './services/soundManager.js';
+import { particleSystem } from './services/particleSystem.js';
+import { screenShake } from './services/screenShake.js';
+import { cardAnimations } from './services/cardAnimations.js';
 import * as persistence from './services/persistence.js';
 import * as mapManager from './services/mapManager.js';
 import * as combatManager from './services/combatManager.js';
@@ -128,6 +131,11 @@ createApp({
                 const rotation = (index - (totalCards - 1) / 2) * (rotationRange / totalCards);
                 const translateY = Math.abs(index - (totalCards - 1) / 2) * 10;
                 return { transform: `rotate(${rotation}deg) translateY(${translateY}px)`, zIndex: index };
+            },
+            onCardHover: (cardInstance) => {
+                if (combatManager.canPlay(cardInstance)) {
+                    soundManager.play('cardHover');
+                }
             },
             showCardDetail: (card) => {
                 store.ui.cardDetailViewer.card = card;
