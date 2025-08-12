@@ -69,21 +69,40 @@ function applyEffect(effect, primaryTarget, cardInstance) {
 
                     if (damage <= 0) return;
 
-                    // Tạo attack effect từ player đến enemy
-                    const playerElement = document.querySelector('.player-stats');
-                    const enemyElement = document.querySelector(`[ref="enemy-${t.uuid}"]`);
-                    
-                    if (playerElement && enemyElement) {
-                        const playerRect = playerElement.getBoundingClientRect();
-                        const enemyRect = enemyElement.getBoundingClientRect();
+                    // Tạo attack effect từ player đến enemy với delay nhỏ để đảm bảo DOM đã render
+                    setTimeout(() => {
+                        const playerElement = document.querySelector('.player-stats');
+                        let enemyElement = document.querySelector(`[data-enemy-id="${t.uuid}"]`);
                         
-                        const startX = playerRect.left + playerRect.width / 2;
-                        const startY = playerRect.top + playerRect.height / 2;
-                        const endX = enemyRect.left + enemyRect.width / 2;
-                        const endY = enemyRect.top + enemyRect.height / 2;
+                        // Backup: tìm enemy bằng cách khác nếu không tìm thấy
+                        if (!enemyElement) {
+                            const allEnemies = document.querySelectorAll('.enemy-display');
+                            console.log('Found', allEnemies.length, 'enemy elements');
+                            // Lấy enemy đầu tiên nếu chỉ có 1, hoặc tìm theo index
+                            if (allEnemies.length > 0) {
+                                const enemyIndex = store.enemies.findIndex(e => e.uuid === t.uuid);
+                                enemyElement = allEnemies[enemyIndex] || allEnemies[0];
+                            }
+                        }
                         
-                        particleSystem.createAttackEffect(startX, startY, endX, endY, damage);
-                    }
+                        console.log('Player element found:', !!playerElement);
+                        console.log('Enemy element found:', !!enemyElement, 'for uuid:', t.uuid);
+                        
+                        if (playerElement && enemyElement) {
+                            const playerRect = playerElement.getBoundingClientRect();
+                            const enemyRect = enemyElement.getBoundingClientRect();
+                            
+                            const startX = playerRect.left + playerRect.width / 2;
+                            const startY = playerRect.top + playerRect.height / 2;
+                            const endX = enemyRect.left + enemyRect.width / 2;
+                            const endY = enemyRect.top + enemyRect.height / 2;
+                            
+                            console.log('Creating attack effect:', { startX, startY, endX, endY, damage });
+                            particleSystem.createAttackEffect(startX, startY, endX, endY, damage);
+                        } else {
+                            console.log('Could not find elements for attack effect');
+                        }
+                    }, 50);
 
                     const damageTaken = Math.max(0, damage - t.block);
                     t.block = Math.max(0, t.block - damage);

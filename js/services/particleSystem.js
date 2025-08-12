@@ -24,13 +24,15 @@ class ParticleSystem {
         this.canvas.style.width = '100vw';
         this.canvas.style.height = '100vh';
         this.canvas.style.pointerEvents = 'none';
-        this.canvas.style.zIndex = '150';
+        this.canvas.style.zIndex = '9999';
         document.body.appendChild(this.canvas);
+        console.log('Particle canvas created and added to DOM:', this.canvas);
 
         this.ctx = this.canvas.getContext('2d');
         this.resize();
 
         window.addEventListener('resize', () => this.resize());
+        console.log('Starting particle animation loop');
         this.startAnimation();
     }
 
@@ -81,6 +83,7 @@ class ParticleSystem {
 
     // Tạo particles khi nhận damage - tối ưu số lượng
     createDamageEffect(x, y, damage) {
+        console.log('ParticleSystem.createDamageEffect called:', { x, y, damage });
         const particleCount = Math.min(12, Math.max(3, Math.floor(damage / 2)));
         for (let i = 0; i < particleCount; i++) {
             this.particles.push(new BloodParticle(x, y));
@@ -88,6 +91,7 @@ class ParticleSystem {
         for (let i = 0; i < 2; i++) {
             this.particles.push(new ImpactParticle(x, y));
         }
+        console.log('Total particles after damage effect:', this.particles.length);
     }
 
     // Tạo particles khi block
@@ -106,6 +110,7 @@ class ParticleSystem {
 
     // Tạo attack effect từ player đến enemy
     createAttackEffect(startX, startY, endX, endY, damage) {
+        console.log('ParticleSystem.createAttackEffect called:', { startX, startY, endX, endY, damage });
         // Tạo projectile effect
         this.particles.push(new AttackProjectile(startX, startY, endX, endY, damage));
 

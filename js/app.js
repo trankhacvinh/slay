@@ -12,9 +12,9 @@ import { store, resetStore } from './store.js';
 import { CARD_DATA, RELIC_DATA, STATUS_INFO_DATA, MAP_CONFIG, CHARACTER_DATA } from './gameData.js';
 import { deepCopy } from './services/utility.js';
 import { soundManager } from './services/soundManager.js';
-// import { particleSystem } from './services/particleSystem.js';
-// import { screenShake } from './services/screenShake.js';
-// import { cardAnimations } from './services/cardAnimations.js';
+import { particleSystem } from './services/particleSystem.js';
+import { screenShake } from './services/screenShake.js';
+import { cardAnimations } from './services/cardAnimations.js';
 import * as persistence from './services/persistence.js';
 import * as mapManager from './services/mapManager.js';
 import * as combatManager from './services/combatManager.js';
@@ -50,6 +50,10 @@ createApp({
 
         /** Khởi tạo game khi tải trang, quyết định tải save hoặc bắt đầu mới. */
         function initGame() {
+            // Khởi tạo các hệ thống visual effects
+            particleSystem; // Ensure particle system is initialized
+            screenShake; // Ensure screen shake is initialized
+            
             if (persistence.loadGame()) {
                 soundManager.enabled = store.ui.soundEnabled;
                 soundManager.setVolume(store.ui.soundVolume);
@@ -133,6 +137,15 @@ createApp({
                 const rotation = (index - (totalCards - 1) / 2) * (rotationRange / totalCards);
                 const translateY = Math.abs(index - (totalCards - 1) / 2) * 10;
                 return { transform: `rotate(${rotation}deg) translateY(${translateY}px)`, zIndex: index };
+            },
+            testParticles: () => {
+                console.log('Testing particles...');
+                // Test damage effect at center of screen
+                particleSystem.createDamageEffect(window.innerWidth / 2, window.innerHeight / 2, 10);
+                // Test attack effect
+                particleSystem.createAttackEffect(100, 100, 300, 300, 15);
+                // Test card play effect
+                particleSystem.createCardPlayEffect(200, 200);
             },
             onCardHover: (cardInstance) => {
                 if (combatManager.canPlay(cardInstance)) {

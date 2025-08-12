@@ -1005,7 +1005,7 @@
                         <div class="enemy-area">
                             <div v-for="enemy in store.enemies" :key="enemy.uuid" class="enemy-display"
                                 :class="{'targeted': store.targeting.active}" @click="actions.targetEnemy(enemy)"
-                                :ref="`enemy-${enemy.uuid}`">
+                                :data-enemy-id="enemy.uuid">
 
                                 <img :src="enemy.image" class="enemy-art" :alt="enemy.name">
 
@@ -1071,9 +1071,14 @@
                                             status.amount : '' }}
                                         </div>
                                     </div>
+                                    <!-- Test Particle Button -->
+                                    <button @click="actions.testParticles()" 
+                                        class="px-3 py-1 bg-purple-600 hover:bg-purple-700 rounded text-sm font-bold mt-2">
+                                        Test Particles
+                                    </button>
                                 </div>
 
-                                <div class="player-piles">
+                                <div class="player-piles"></div>
                                     <!-- Piles -->
                                     <button @click="actions.viewPile('draw')"
                                         class="text-center hover:scale-110 transition-transform">
